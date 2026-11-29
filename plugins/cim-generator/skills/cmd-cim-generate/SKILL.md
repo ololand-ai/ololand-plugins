@@ -11,7 +11,7 @@ Follow the OloLand command instructions below when the user asks for `/cim-gener
 
 # CIM Generate
 
-Generate a Confidential Information Memorandum (CIM) — the sell-side marketing document used in M&A to present a target company to potential buyers. OloLand's generator pulls from the deal's reconciled financial snapshots, knowledge-graph risk/opportunity insights, and market research already on the platform, and only falls back to fresh web research for gaps that platform data doesn't cover — so exhibits are traceable to a source, not synthesized whole-cloth.
+Generate a Confidential Information Memorandum (CIM) — the sell-side marketing document used in M&A to present a target company to potential buyers. OloLand's generator pulls from the deal's reconciled financial snapshots, extracted risk/opportunity insights, and market research already on the platform, and only falls back to fresh web research for gaps that platform data doesn't cover — so exhibits are traceable to a source, not synthesized whole-cloth.
 
 ## Usage
 

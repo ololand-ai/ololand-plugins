@@ -2,7 +2,7 @@
 
 > 14-section CIM generator with provenance. Built from your reconciled deal data, not LLM prose.
 
-This plugin wraps OloLand's deterministic CIM (Confidential Information Memorandum) generator as a standalone Claude plugin. A CIM is the sell-side marketing document used in M&A to present a target company to potential buyers — this generates the full 14-section draft from the deal's platform data (financial snapshots, knowledge-graph risk/opportunity insights, prior diligence findings) and targeted market research, rather than synthesizing it from prose alone.
+This plugin wraps OloLand's deterministic CIM (Confidential Information Memorandum) generator as a standalone Claude plugin. A CIM is the sell-side marketing document used in M&A to present a target company to potential buyers — this generates the full 14-section draft from the deal's platform data (financial snapshots, extracted risk/opportunity insights, prior diligence findings) and targeted market research, rather than synthesizing it from prose alone.
 
 ## Commands
 

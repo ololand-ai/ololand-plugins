@@ -59,13 +59,15 @@ requested scope and use only necessary content with source references. Never
 include private notes, strategy, or source excerpts in public-web queries.
 
 For the OloLand application, direct the user to Settings → Connect data sources
-(`/integrations`; older versions label it Integrations). The current Google
-connection supports Drive import and Home assistant reads. For deal analysis,
-import selected documents into that deal's Data Room and verify they appear
-and are retrievable. Connecting alone does not sync a vault or import files.
-The Gmail connection is send/metadata access, not inbox-content retrieval;
-do not claim Calendar or Slack access from the Google connection. Connected
-Apps lists agents authorized to access OloLand, not external data sources.
+(`/integrations`; older versions label it Integrations). Note that Google
+connectors are currently limited to authorized accounts (the base connection
+covers sending via Gmail and Drive files created by OloLand; Calendar is added
+on request; inbox-content reading and Drive browsing require separate workspace
+grants). For deal analysis, upload or import permitted documents into that
+deal's Data Room and verify they appear and are retrievable. Connecting alone
+does not sync a vault or import files, and do not claim Slack access from the
+Google connection. Connected Apps lists agents authorized to access OloLand,
+not external data sources.
 
 Return a table: source, access path, tested read, persistence, remaining step.
 
