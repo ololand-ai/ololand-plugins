@@ -1,6 +1,6 @@
 {
   "name": "ololand-dd",
-  "version": "1.29.1",
+  "version": "1.29.2",
   "description": "Institutional due diligence for M&A and private equity — deterministic DCF / LBO / Monte Carlo / real-options engines, a 311-factor risk taxonomy (67 diligence categories) with SaaS, healthcare, real-estate and industrial overlays, forensic QoE, cross-document reconciliation (CPA > tax > management > AI), war-game simulation, assumption controls that gate IC approval, deal and portfolio cockpit reads, virtual deal-team briefings, diligence-request tracking, acquisition-financing prep, company discovery and watchlists, IC-package dispatch, external-artifact grading, and a regulator-grade audit trail with replay. Three sub-agents (dd-analyst, forensic-screener, war-game-strategist). A firm's reviewed corrections and recorded outcomes feed that firm's later risk analysis.",
   "author": {
     "name": "OloLand",
@@ -117,7 +117,7 @@
         "agentRoles": {
           "dd-analyst": {
             "adapter": "explicit-role-workflow-v1",
-            "sourceSha256": "dc6d4dbc24a814c33991af2d81397cb8c7ffc04f55873c5e869de384e623dcf0"
+            "sourceSha256": "a1e59627a3141d1af17ab6ec316f0ef01e74f05f98c743d753654b11f0965a6d"
           },
           "forensic-screener": {
             "adapter": "explicit-role-workflow-v1",

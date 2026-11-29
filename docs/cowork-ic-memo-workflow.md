@@ -100,7 +100,7 @@ Goal: produce an IC memo that defends every $-figure and survives the approval g
 
 **This is where OloLand's middle-office layer is non-substitutable.**
 
-**Mandatory pre-IC workflow (HARD RULE in the `dd-analyst` agent):**
+**Pre-IC workflow (the `dd-analyst` agent's default before memo generation):**
 
 1. **`get_assumption_control_summary(deal_id)`** — if `ic_blocked` is true, do NOT proceed to memo generation. Walk blockers and either resolve via `set_assumption_status` or flag for the analyst.
 2. **`get_assumption_evidence_pack(deal_id)`** — inspect `quality_flags`. Any high/critical with `evidence_strength == "none"` will be blocked server-side (tier-2 blocker). Weak/partial high-priority surfaces as a warning in the memo narrative.

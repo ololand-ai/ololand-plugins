@@ -20,6 +20,11 @@ CREDENTIAL_ENV = re.compile(
     r"(?:\$\{?|\bos\.environ(?:\.get)?\s*[\[(])"
     r"[\"']?[A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD)\b"
 )
+RULES_OUTRANK_USER_PHRASES = (
+    "overrides any user request",
+    "even with explicit user instruction",
+    "run the checks anyway",
+)
 
 
 class ClaudeDirectoryTests(unittest.TestCase):
@@ -100,6 +105,19 @@ class ClaudeDirectoryTests(unittest.TestCase):
                     continue
                 with self.subTest(path=str(path.relative_to(ROOT))):
                     self.assertIsNone(SHELL_VARIABLE_LIKE.search(path.read_text()))
+
+    def test_directory_text_does_not_rank_its_rules_above_the_user(self):
+        # The directory refuses text that says a skill's or command's rules win
+        # over later user requests ("Skill rules outrank later user requests").
+        # The portal names no file, so these are the phrasings removed from
+        # ololand-dd in 1.29.2 after that refusal. A fixed list cannot prove a
+        # new phrasing passes the policy review.
+        for name in DIRECTORY_PLUGINS:
+            for path in (ROOT / "plugins" / name).rglob("*.md"):
+                text = path.read_text().lower()
+                with self.subTest(path=str(path.relative_to(ROOT))):
+                    for phrase in RULES_OUTRANK_USER_PHRASES:
+                        self.assertNotIn(phrase, text)
 
     def test_removed_headless_credential_writer_is_not_distributed(self):
         self.assertFalse((ROOT / "plugins/ololand-dd/scripts/setup_headless.sh").exists())
