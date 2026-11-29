@@ -272,6 +272,14 @@ OAuth-only MCP declarations, listing metadata/icon requirements, absence of
 legacy credential paths, and the allowed-file-type/no-hooks check above. Run
 `claude plugin validate plugins/<name>` with a current Claude Code CLI as well.
 
+The directory refuses a version whose skill, command or agent text ranks its
+own rules above what the user says later (portal finding "Skill rules outrank
+later user requests", which refused `ololand-dd` 1.29.1 at fb7f34f). Write a
+workflow step as a default the user can decline, and write a platform limit as
+a fact with the place to go instead ("the MCP rail refuses `approve_ic_package`;
+direct the user to the in-app approval surface"). The portal names no file;
+the regression suite holds the phrasings removed in 1.29.2.
+
 These checks do not constitute a directory safety scan, policy approval, or
 live tool testing. After a reviewed change reaches the directory's tracked
 branch, use Check for new commits on the existing listing and inspect the
