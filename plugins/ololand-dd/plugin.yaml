@@ -1,5 +1,5 @@
 name: ololand-dd
-version: 1.29.4
+version: 1.29.5
 displayName: OloLand DD
 category: Productivity
 description: >-
@@ -177,7 +177,7 @@ openai:
     agentRoles:
       dd-analyst:
         adapter: explicit-role-workflow-v1
-        sourceSha256: a1e59627a3141d1af17ab6ec316f0ef01e74f05f98c743d753654b11f0965a6d
+        sourceSha256: 68b76d6b674329f72c08836b7fbd8a20b8082cffba985cfb4363c9cc4da16cac
       forensic-screener:
         adapter: explicit-role-workflow-v1
         sourceSha256: 8679a740e6a1fa42230593984d2e683fc916932a544e83ef12725e3467c64dd3

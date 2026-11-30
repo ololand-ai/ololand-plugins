@@ -34,7 +34,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "mcp__ololand__generate_investment_memo|mcp__ololand__generate_cim|mcp__ololand__export_deal_dossier",
+        "matcher": "mcp__ololand__compose_ic_memo|mcp__ololand__generate_investment_memo|mcp__ololand__generate_cim|mcp__ololand__export_deal_dossier",
         "hooks": [
           {
             "type": "command",
@@ -64,7 +64,7 @@
         ]
       },
       {
-        "matcher": "mcp__ololand__get_assumption_evidence_pack|mcp__ololand__get_assumption_control_summary|mcp__ololand__set_assumption_status|mcp__ololand__generate_investment_memo|mcp__ololand__export_deal_dossier",
+        "matcher": "mcp__ololand__get_assumption_evidence_pack|mcp__ololand__get_assumption_control_summary|mcp__ololand__set_assumption_status|mcp__ololand__compose_ic_memo|mcp__ololand__generate_investment_memo|mcp__ololand__export_deal_dossier",
         "hooks": [
           {
             "type": "command",

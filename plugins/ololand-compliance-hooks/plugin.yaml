@@ -1,5 +1,5 @@
 name: ololand-compliance-hooks
-version: 0.2.6
+version: 0.2.7
 displayName: OloLand Compliance Hooks
 category: Compliance
 description: >-
@@ -168,14 +168,14 @@ openai:
   portable:
     hooksAdapter:
       id: explicit-compliance-review-v1
-      sourceSha256: 9609b32f8e343537a054d72157ef19cb3c223b1ec2b2b0d5543f31fda70d63db
+      sourceSha256: 1a85b7a62d8dca4fbf6cd135aa40a22862d4ada1c73fdb773c8c2f4ea7bf937f
       sourceFilesSha256:
-        hooks/hooks.json: 9609b32f8e343537a054d72157ef19cb3c223b1ec2b2b0d5543f31fda70d63db
+        hooks/hooks.json: 1a85b7a62d8dca4fbf6cd135aa40a22862d4ada1c73fdb773c8c2f4ea7bf937f
         scripts/audit_log.sh: 271dde8d0ba0b0a54b2c4882cb186cb6479832ede33da3f35c34d3ba3d86ce0c
         scripts/citation_enforcer.sh: 9309b9f278b2f7ae16dcf7184eae4b06e4d26ae41193f2a3bd19ca8acb8bc549
         scripts/evidence_quality_warning.sh: cf3fdf19d1be9da4a0042f3e2112d5d84953e183eff3a16c52f3f5361e899ee1
         scripts/mnpi_guard.sh: db314b2359e2478a3a62070bf9396e1292f4a14f8095702b46ba0ba3a28187c3
-        scripts/provenance_writeback.sh: a805d18cebc8137073079be7634ce222e3d689f9b5a2f98c88111aed7829afea
+        scripts/provenance_writeback.sh: 1790e2c2112b9d8863c6efd10c5a15f938dc6a7cd5c1c623d557dfd9a816cbb5
         scripts/session_banner.sh: 70fb1d6beac0dced5d97b6ff71e5e8423812468c380ec2d0a7ecab2de5d63b5c
         scripts/tier_capacity_warning.sh: 028126522ba76b2cc2e22669ef503f81e97472111eb539ba51cddf95f7b7a047
     mcpServers:

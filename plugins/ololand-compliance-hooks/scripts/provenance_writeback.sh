@@ -13,6 +13,13 @@ set -euo pipefail
 
 input="$(cat)"
 
+# compose_ic_memo answers {"error": "precondition_unmet", ...} when the server
+# refuses to start a memo. Nothing was generated, so nothing is recorded. The
+# pattern also matches the payload when it arrives as an escaped JSON string.
+if printf '%s' "$input" | grep -qE 'error\\*"[[:space:]]*:[[:space:]]*\\*"precondition_unmet'; then
+  exit 0
+fi
+
 ledger_dir="${HOME}/.ololand/provenance"
 mkdir -p "$ledger_dir"
 ledger="${ledger_dir}/$(date -u +%Y-%m-%d).ndjson"
