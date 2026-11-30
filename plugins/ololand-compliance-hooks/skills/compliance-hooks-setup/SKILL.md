@@ -10,8 +10,8 @@ This plugin populates the empty `hooks/hooks.json` scaffold that Anthropic's ver
 ## What ships out of the box
 
 - **PreToolUse → MNPI Guard** (Bash, Write, Edit, MultiEdit). Blocks tool calls whose input mentions material non-public information patterns without a `# mnpi:cleared` marker.
-- **PostToolUse → Citation Enforcer** (matches `mcp__ololand__generate_investment_memo`, `generate_cim`, `export_deal_dossier`, plus all Write/Edit/MultiEdit). Scans for $-amounts, %, and multiples without an adjacent citation. Warns by default; set `OLOLAND_CITATION_BLOCK=1` to upgrade to a hard deny.
-- **PostToolUse → Provenance Writeback**. Appends NDJSON to `~/.ololand/provenance/YYYY-MM-DD.ndjson` after every generative tool call. The ledger stays local; server-side MCP rail auditing is authoritative for OloLand tool calls.
+- **PostToolUse → Citation Enforcer** (matches `mcp__ololand__compose_ic_memo`, `generate_investment_memo`, `generate_cim`, `export_deal_dossier`, plus all Write/Edit/MultiEdit). Scans for $-amounts, %, and multiples without an adjacent citation. Warns by default; set `OLOLAND_CITATION_BLOCK=1` to upgrade to a hard deny.
+- **PostToolUse → Provenance Writeback** (same four OloLand tools). Appends NDJSON to `~/.ololand/provenance/YYYY-MM-DD.ndjson` after every generative tool call. A `compose_ic_memo` call the server refuses with `precondition_unmet` writes no entry. The ledger stays local; server-side MCP rail auditing is authoritative for OloLand tool calls.
 - **Pre + PostToolUse → Audit Log** (matches all `mcp__ololand__*`). Mirrors every OloLand MCP call into `~/.ololand/audit/YYYY-MM-DD.ndjson` with phase, tool name, and a 2KB payload head.
 - **SessionStart → Banner**. Confirms hooks are armed and surfaces the env vars worth setting.
 
