@@ -1,5 +1,5 @@
 name: ololand-dd
-version: 1.29.3
+version: 1.29.5
 displayName: OloLand DD
 category: Productivity
 description: >-
@@ -13,7 +13,9 @@ description: >-
   IC-package dispatch, external-artifact grading, and a regulator-grade audit
   trail with replay. Three sub-agents (dd-analyst, forensic-screener,
   war-game-strategist). A firm's reviewed corrections and recorded outcomes
-  feed that firm's later risk analysis.
+  feed that firm's later risk analysis. OloLand's answers and memos are written
+  by Google Gemini (run by Google Cloud) and Anthropic Claude (through Amazon
+  Web Services), not by the assistant you are using.
 shortDescription: Institutional due diligence for M&A and private equity.
 developerName: Ololand.ai Inc
 homepage: https://ololand.ai
