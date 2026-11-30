@@ -1,5 +1,5 @@
 name: ololand-compliance-hooks
-version: 0.2.7
+version: 0.2.8
 displayName: OloLand Compliance Hooks
 category: Compliance
 description: >-
@@ -175,7 +175,7 @@ openai:
         scripts/citation_enforcer.sh: 9309b9f278b2f7ae16dcf7184eae4b06e4d26ae41193f2a3bd19ca8acb8bc549
         scripts/evidence_quality_warning.sh: cf3fdf19d1be9da4a0042f3e2112d5d84953e183eff3a16c52f3f5361e899ee1
         scripts/mnpi_guard.sh: db314b2359e2478a3a62070bf9396e1292f4a14f8095702b46ba0ba3a28187c3
-        scripts/provenance_writeback.sh: 1790e2c2112b9d8863c6efd10c5a15f938dc6a7cd5c1c623d557dfd9a816cbb5
+        scripts/provenance_writeback.sh: 7808b80c2ce8e0a62bc8cc7c891d3d07db478d2e3c8b514b96aea8b5f81a06c0
         scripts/session_banner.sh: 70fb1d6beac0dced5d97b6ff71e5e8423812468c380ec2d0a7ecab2de5d63b5c
         scripts/tier_capacity_warning.sh: 028126522ba76b2cc2e22669ef503f81e97472111eb539ba51cddf95f7b7a047
     mcpServers:
