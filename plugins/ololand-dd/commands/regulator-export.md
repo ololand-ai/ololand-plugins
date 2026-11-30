@@ -54,7 +54,7 @@ Optional:
 ## When NOT to use
 
 - For one-off "show me the audit trail for this run" — use `/inspect-run` directly. Regulator exports are tarballs and asynchronous; not the right tool for a single-run query.
-- For commercial-grade reports for non-compliance audiences — use `mcp__ololand__generate_investment_memo` or `mcp__ololand__generate_cim` instead.
+- For commercial-grade reports for non-compliance audiences — use `mcp__ololand__compose_ic_memo` or `mcp__ololand__generate_cim` instead.
 
 ## SHA-256 attestation
 
