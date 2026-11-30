@@ -168,6 +168,18 @@ Forensic reports (Pre-LOI Forensic Screen, Full QoE) are included in Pro and abo
 - **Methodology**: [docs.ololand.ai/methodology](https://docs.ololand.ai/methodology)
 - **Support**: [support@ololand.ai](mailto:support@ololand.ai)
 
+## AI models and people data
+
+**AI models.** Answers, memos and research returned by OloLand's tools are written by AI models that OloLand calls, not by the assistant you are using: Google's Gemini models, run by Google Cloud on Vertex AI, and Anthropic's Claude models, accessed through Amazon Web Services. Which model writes a given answer depends on the tool and the workspace's settings. Valuation and forensic figures (DCF, LBO, Monte Carlo, Beneish, Benford) are computed by OloLand's own code. Document indexing also uses OpenAI embeddings.
+
+**People and business-contact data.** Company-discovery tools can return the names and job titles of up to three senior executives per company. Sources: public company filings (SEC EDGAR), commercial company-data providers (Financial Modeling Prep and Apollo), OloLand's research on public web sources summarised by AI, and details people give OloLand when they contact it. Discovery results do not include email addresses, phone numbers or LinkedIn URLs.
+
+The sourcing-ledger tools return contact records that can include an email address, phone number and LinkedIn URL. Those records are entered by the customer's own workspace; OloLand stores them for that workspace and does not add contacts to a customer's ledger. A contact marked do-not-contact is left out of results by default, and only a person in the OloLand app can set that mark, not an agent. Deal Network listings show the name and firm a provider entered when joining; their email is not shown in the directory.
+
+**Legal basis.** OloLand holds executives' names and job titles, and Deal Network provider details, on the basis of legitimate interests: its own and its customers' interest in researching companies for mergers and acquisitions. Each customer is responsible for having a lawful basis for the contacts its workspace imports.
+
+**Removal.** If you are listed and want your details removed or corrected, email [privacy@ololand.ai](mailto:privacy@ololand.ai).
+
 ## Disclaimer
 
 OloLand assists with financial and investment workflows but does not provide financial or investing advice. Deterministic computation and reconciliation do not eliminate the need for professional judgment. All outputs — valuations, risk assessments, forensic findings, memos, and recommendations — should be reviewed by qualified financial professionals before being relied upon for investment decisions.
