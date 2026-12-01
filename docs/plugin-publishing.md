@@ -1,8 +1,8 @@
 # Plugin Publishing
 
 This repository is a multi-target plugin marketplace. Maintainers edit canonical
-YAML metadata and plugin implementation files, then generate Claude, Codex, and
-Cursor / Grok Bot artifacts from the same source of truth.
+YAML metadata and plugin implementation files, then generate Claude, Codex,
+Cursor / Grok Bot, and Google Antigravity artifacts from the same source of truth.
 
 ## Source Of Truth
 
@@ -15,6 +15,9 @@ Edit these files by hand:
 - `plugins/*/agents/**`
 - `plugins/*/hooks/**`
 - `plugins/*/.mcp.json`
+- `antigravity/ololand-compliance-hooks/scripts/*.sh`
+- `antigravity/ololand-compliance-hooks/skills/**`
+- `antigravity/ololand-compliance-hooks/README.md`
 
 Do not hand-edit generated artifacts:
 
@@ -27,6 +30,10 @@ Do not hand-edit generated artifacts:
 - `plugins/*/.cursor-plugin/hooks.json`
 - `plugins/*/skills/cmd-<command-name>/SKILL.md` files whose body says they were
   generated from Claude slash commands
+- `antigravity/ololand/**` (generated in full from `plugins/ololand-dd`,
+  `plugins/ololand-forensic-qoe`, and `plugins/cim-generator`)
+- `antigravity/ololand-compliance-hooks/plugin.json`, `hooks.json`, and
+  `assets/ololand-icon.png`
 
 ## Generate Artifacts
 
@@ -130,6 +137,34 @@ citation skills for explicit review on Cursor / Grok Bot.
 `scripts/check-cursor-plugins.py` (run from `check-plugin-artifacts.sh`) verifies
 that every Cursor manifest parses, referenced paths exist, skill frontmatter is
 valid, and MCP configs contain no literal secrets.
+
+## Google Antigravity Compatibility
+
+`scripts/generate-plugin-artifacts.py` (via `scripts/antigravity_builder.py`)
+generates two standalone native Antigravity bundles under `antigravity/`, keeping
+`plugins/` untouched so Cowork's 430 KiB budget, Claude Directory file checks,
+and OpenAI hook SHA-256 fingerprints stay intact:
+
+- `antigravity/ololand/` — Unified OloLand bundle combining `ololand-dd`,
+  `ololand-forensic-qoe`, and `cim-generator` under one Streamable HTTP OAuth
+  `mcp_config.json` (`https://api.ololand.ai/mcp`), 31 skills (24 domain skills +
+  7 promoted workflows), all remaining command runbooks under
+  `skills/<domain>/references/`, 3 Antigravity-native agents (`model: pro`,
+  `mainAgent: true`, `subagent: true`), and always-on `rules/AGENTS.md`.
+- `antigravity/ololand-compliance-hooks/` — Separate toggleable bundle shipping a
+  root `hooks.json` and Antigravity-contract shell scripts (`PLUGIN_ROOT`,
+  camelCase `toolCall` stdin, JSON stdout decisions / `injectSteps`).
+
+`scripts/check-antigravity-plugins.py` and `scripts/test_antigravity_plugins.py`
+run automatically inside `scripts/check-plugin-artifacts.sh`. Locally, also run:
+
+```bash
+agy plugin validate ./antigravity/ololand --strict
+agy plugin validate ./antigravity/ololand-compliance-hooks --strict
+```
+
+See [docs/antigravity-install.md](./antigravity-install.md) for user installation
+and OAuth setup.
 
 ## Portable OpenAI Draft Uploads
 

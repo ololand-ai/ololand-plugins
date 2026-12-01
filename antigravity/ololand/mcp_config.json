@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "ololand": {
+      "url": "https://api.ololand.ai/mcp"
+    }
+  }
+}

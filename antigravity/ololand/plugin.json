@@ -1,0 +1,38 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "ololand",
+  "displayName": "OloLand",
+  "version": "1.29.5",
+  "description": "Institutional M&A due diligence, forensic Quality of Earnings, deterministic DCF/LBO/Monte Carlo valuation, 311-factor risk analysis, competitive war-gaming, and 14-section CIM generation over OloLand's audited MCP rail.",
+  "logo": "assets/ololand-icon.png",
+  "suggestedPrompts": [
+    "Run a pre-LOI due diligence screen on my active OloLand deal",
+    "Build a risk report and DCF sensitivity analysis with source citations",
+    "Run a forensic QoE screen (Beneish, Benford, EBITDA bridge) on a deal"
+  ],
+  "author": {
+    "name": "OloLand",
+    "email": "support@ololand.ai",
+    "url": "https://ololand.ai"
+  },
+  "homepage": "https://ololand.ai",
+  "repository": "https://github.com/ololand-ai/ololand-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "finance",
+    "private-equity",
+    "due-diligence",
+    "m-and-a",
+    "valuation",
+    "lbo",
+    "dcf",
+    "risk-analysis",
+    "forensic-qoe",
+    "forensic",
+    "qoe",
+    "quality-of-earnings",
+    "beneish",
+    "benford",
+    "ebitda-bridge"
+  ]
+}

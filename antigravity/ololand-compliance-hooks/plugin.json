@@ -1,0 +1,31 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "ololand-compliance-hooks",
+  "displayName": "OloLand Compliance Hooks",
+  "version": "0.2.8",
+  "description": "Drop-in Antigravity lifecycle hooks for M&A and finance workflows: PreToolUse MNPI guard, PreToolUse citation enforcement on prose file writes, and local audit and provenance NDJSON ledgers. Server-side OloLand MCP rail auditing remains authoritative.",
+  "logo": "assets/ololand-icon.png",
+  "suggestedPrompts": [
+    "Configure OloLand compliance hooks and explain what is enforced in Antigravity",
+    "Review citations and unsupported numerical claims in this deal memo",
+    "Inspect today's local OloLand audit and provenance ledgers"
+  ],
+  "author": {
+    "name": "OloLand",
+    "email": "support@ololand.ai",
+    "url": "https://ololand.ai"
+  },
+  "homepage": "https://ololand.ai/compare/vs-anthropic-plugins",
+  "repository": "https://github.com/ololand-ai/ololand-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "compliance",
+    "hooks",
+    "citation",
+    "provenance",
+    "mnpi",
+    "audit",
+    "finance",
+    "due-diligence"
+  ]
+}
