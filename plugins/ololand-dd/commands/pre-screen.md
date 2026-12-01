@@ -56,13 +56,13 @@ Call `create_deal` with:
 - `hint` — `"public"`
 - `analysis_policy` — `"screen"` (canonical; `deal_mode="screening"` is a compatibility alias)
 
-Watch ingestion with `check_task_status` until `state == "SUCCESS"`. Capture the resulting `deal_id`.
+Capture the `deal_id` and `task_id` from the response. Watch ingestion by reading `ololand://deals/{deal_id}` with `resources/read` until `data_collection_status` leaves `phase1_running` (`check_task_status` does not track this task).
 
 ### Public ingestion readiness gate (required before any Monte Carlo call)
 
-Task success alone does not authorize the public-branch valuation call. After each task-status read, use `resources/read` on `ololand://deals/{deal_id}` and inspect `deal_resource.research_seed_metadata` and the current phase-one task identity. Continue only when the current attempt is the matching `public_ingest` phase-one task (`phase1_task_id` matches both the task just observed and `data_collection_phase1_task_id` on the resource) **and** the fundamentals result is terminal. For the current backend fundamentals rail, terminal statuses are `available`, `partial`, `unsupported`, `unavailable`, `no_coverage`, `not_found`, `rate_limited`, and `auth_or_plan`. For a legacy FMP result, accept only terminal `ingested` or `unavailable`.
+Ingestion finishing alone does not authorize the public-branch valuation call. After each read of `ololand://deals/{deal_id}`, inspect `deal_resource.research_seed_metadata` and the current phase-one task identity. Continue only when the current attempt is the matching `public_ingest` phase-one task (`phase1_task_id` matches both the `task_id` that `create_deal` returned and `data_collection_phase1_task_id` on the resource) **and** the fundamentals result is terminal. For the current backend fundamentals rail, terminal statuses are `available`, `partial`, `unsupported`, `unavailable`, `no_coverage`, `not_found`, `rate_limited`, and `auth_or_plan`. For a legacy FMP result, accept only terminal `ingested` or `unavailable`.
 
-An absent, pending, queued, or mismatched fundamentals result is still in flight or belongs to another attempt; do not turn it into a `[gap]` and do not run Monte Carlo. Re-read the deal resource and task status at a bounded cadence for approximately 120 seconds. If the matching fundamentals result is still not terminal, report fundamentals as pending and withhold the public-branch valuation call.
+An absent, pending, queued, or mismatched fundamentals result is still in flight or belongs to another attempt; do not turn it into a `[gap]` and do not run Monte Carlo. Re-read the deal resource at a bounded cadence for approximately 120 seconds. If the matching fundamentals result is still not terminal, report fundamentals as pending and withhold the public-branch valuation call.
 
 Once the fundamentals result is terminal, call `get_financial_snapshot(deal_id)` and require a canonical usable snapshot with source/coverage metadata and real reported values. Do not run Monte Carlo from an empty snapshot, defaulted values, or a manufactured financial spine. When this gate withholds valuation, omit the Monte Carlo headline, table, percentiles, EV/equity, VaR/CVaR and coverage values. Report `[gap] Monte Carlo withheld: {pending fundamentals or no eligible canonical basis}` in the brief and audit; no simulation was called. This gate permits at most one authorized public-branch Monte Carlo call.
 
@@ -131,7 +131,7 @@ Call `create_deal` with:
 - `counter_party_10k` (80) — public filer 10-K / 10-Q mentions of the target.
 - `usaspending` (70) — federal contract awards.
 
-Poll `check_task_status(task_id)` until `state == "SUCCESS"`. Typical end-to-end: 30-90s.
+Read `ololand://deals/{deal_id}` with `resources/read` until `data_collection_status` is `completed` (or `failed`: report the research seed as unavailable). Typical end-to-end: 30-90s. `check_task_status` does not track this task.
 
 ### Step 3-Private — Inspect the PCS + signal evidence
 

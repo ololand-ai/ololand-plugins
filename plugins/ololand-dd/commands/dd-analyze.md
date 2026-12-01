@@ -19,28 +19,29 @@ Run the bounded extraction and risk-analysis pipeline on a deal using OloLand's 
 ## Execution
 
 1. Verify the deal exists using the `get_deal` MCP tool.
-2. **Status-only questions are a terminal read-only path and never start a run.** If the user is asking whether an earlier dispatch finished or what it produced, do not continue to step 3 and do not call `run_due_diligence`. Require the original `task_id` returned by an earlier `run_due_diligence` call and call `check_task_status(task_id)` only to report that task's launch state. If the caller does not have that task ID, report that this legacy dispatch's status is unavailable; do not substitute `get_analysis_run_status`, because it reads a different canonical `AnalysisRun` workflow. Stop after reporting status.
-3. Call `run_due_diligence(deal_id)` exactly once. The backend dispatches `master_data_extraction_task`, whose bounded contract is:
+2. **Status-only questions are a terminal read-only path and never start a run.** If the user is asking whether an earlier run finished or what it produced, do not continue to step 3 and do not call `run_due_diligence`. Call `get_analysis_run_status(deal_id, analysis_run_id)` with the `analysis_run_id` an earlier `run_due_diligence` call returned, report its `status`, `current_stage` and per-step states, and stop. If the caller has no `analysis_run_id`, say the run cannot be identified; do not read the latest run instead, because without an id that tool returns the latest Full Analysis, which is a different run. `check_task_status` does not track this tool's task ids.
+3. Call `run_due_diligence(deal_id)` exactly once. It starts a canonical extraction run (`run_kind` `master_extraction`) and returns its `analysis_run_id`. Its bounded contract is:
    - Simplified financial statement extraction into the deal snapshot
    - Risk extraction across the five dimensions: HR, Legal, Tech, Commercial, and Financial
    - Target-only commercial opportunities, insights, and synergies extraction
    - No DCF, LBO, Monte Carlo, war-game, forensic QoE, conflict detector, memo, or other valuation engine
-4. Poll the returned parent `task_id` with `check_task_status`, but treat `SUCCESS` only as **launch confirmed**. The current parent task dispatches five child jobs asynchronously and returns before they all finish; its terminal state is not an analysis-complete signal.
-5. After launch confirmation, read `get_financial_snapshot` and `get_deal_risks` separately:
-   - Record the request time before invoking `run_due_diligence`. Treat the financial leg as fresh only when the returned snapshot's `created_at` is at or after that request time. Otherwise report it as pending or stale.
-   - `get_deal_risks` exposes the latest available register but does not prove that this legacy dispatch refreshed it. Label those rows **latest available risks**, not “risks extracted by this run.”
-   - This MCP rail exposes no durable completion/read receipt for the three commercial child jobs. Report their completion as unverified; do not attribute existing commercial findings to this run.
-   - `get_deal_summary_tiles` may be read separately when useful, but do not claim this extraction run created or refreshed those tiles.
-6. Never call the parent task “complete” or infer all-child completion from its success. If the freshness checks above do not pass, return `launch confirmed; results pending/unverified` and the exact missing proof.
+
+   If it returns `status: "already_running"`, no new run started: follow the returned `analysis_run_id` instead.
+4. Poll `get_analysis_run_status(deal_id, analysis_run_id)` every ~10 seconds until `status` is `completed`, `partial` or `failed`, for at most ~10 minutes. If it is still running when that budget runs out, stop polling, report the steps finished so far, and give the user the `analysis_run_id` to check later.
+5. After the run ends, read `get_financial_snapshot` and `get_deal_risks`:
+   - Treat the financial leg as fresh only when the snapshot's `created_at` is at or after the run's `started_at`. Otherwise report it as pending or stale.
+   - `get_deal_risks` returns the latest available register, which may include rows from earlier runs. Label them **latest available risks**, not "risks extracted by this run".
+   - Report each extraction step's state from `steps`. A step that did not complete is pending or failed, not done.
+   - `get_deal_summary_tiles` may be read separately when useful, but do not claim this run created or refreshed those tiles.
+6. Call the run complete only when `status` is `completed`. For `partial` or `failed`, name the steps that did not complete, and pass on `warnings` and `error_summary` as returned.
 
 ## After Completion
 
 Report:
-- Parent dispatch status: `launch confirmed`, `launch failed`, or `unknown` — never `analysis complete`
-- Count and severity mix of the latest risk rows returned within `get_deal_risks`' tool limit, explicitly not a total-register count and not attributed to this run without a durable receipt
+- Run status (`completed`, `partial`, `failed`, or still running) with the `analysis_run_id`, and the state of each extraction step
+- Count and severity mix of the latest risk rows returned within `get_deal_risks`' tool limit, explicitly not a total-register count and not attributed to this run
 - Top 5 latest available risks with evidence citations
 - Financial snapshot (revenue, EBITDA, margins) only when its `created_at` proves post-request freshness; otherwise state pending/stale
-- Commercial child completion: unverified on this legacy MCP rail
 - Any source or coverage gaps returned by the extraction tools
 - Explicitly note that conflict detection, forensic QoE, valuation, and memo generation were not run
 - Suggested next steps: `/valuation <deal_id> read all` to inspect governed models and source-backed market evidence, or `/valuation <deal_id> run all` only when the user explicitly asks to create fresh model candidates; `/risk-report <deal_id>` for deep risk analysis
