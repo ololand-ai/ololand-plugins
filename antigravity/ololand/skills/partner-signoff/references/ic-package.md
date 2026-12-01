@@ -22,7 +22,7 @@ Use this command when the user asks to generate the canonical 8-section IC packa
    - `mcp__ololand__get_assumption_control_summary`
    - `mcp__ololand__get_assumption_evidence_pack`
 3. `generate` — assemble the best available structured `deal_data` from deal, financial snapshot, valuation, risks, verification status, and assumptions. Then call `mcp__ololand__generate_ic_package`.
-4. Poll the returned `task_id` using `mcp__ololand__check_task_status`.
+4. Poll the returned `task_id` with `mcp__ololand__check_task_status` until it ends (state only), then read the package with `get_ic_package`; on `not_found`, read it directly.
 5. `approve` — only after the user explicitly says to approve, direct them to the in-app human-session IC package approval surface. Do **not** call `approve_ic_package` through MCP; the MCP rail is fail-closed for human approvals.
 6. If the in-app approval surface reports `readiness_blocked`, `verifier_blocked`, or `bad_request`, surface the blocker verbatim and recommend the smallest remediation step.
 
