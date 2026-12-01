@@ -35,12 +35,12 @@ The instruction below is for the model executing this command.
 
 4. **Report what was kicked off.** From the `create_deal` response, tell the user:
    - The `deal_id` and `classification` (public/private/unresolved).
-   - For public: that the latest canonical annual filing (10-K, 20-F, or 40-F, plus substantive exhibits) is downloading and backend fundamentals coverage is being collected. The `task_id` lets them poll progress; report the returned source and coverage status and do not promise a complete financial set from task dispatch or success alone.
+   - For public: that the latest canonical annual filing (10-K, 20-F, or 40-F, plus substantive exhibits) is downloading and backend fundamentals coverage is being collected. Report the returned source and coverage status and do not promise a complete financial set from dispatch or ingestion alone.
    - The `resource_uri` (e.g. `ololand://deals/deal_abc123`) — they can subscribe to it via `resources/read` to watch the deal hydrate, instead of repeatedly calling `get_deal`.
    - A direct link to the deal in the web app: `https://app.ololand.ai/deals/{deal_id}/dataroom` (public) or `https://app.ololand.ai/deals/{deal_id}/summary` (private).
    - For a private target that has filed an S-1: the S-1 is auto-ingested during creation. Confirm via `list_deal_documents(deal_id)` — an S-1 in the data room shows up as a normal document; a detected-but-not-yet-ingested filing shows up as a `kind="pending_filing"` entry. If it's `pending_ingest`, call `ingest_s1(deal_id)` to fetch it; if it's `sealed`, the draft is confidential and nothing can be pulled yet. **Never tell the user OloLand can't ingest S-1s — it can, for public filings.**
 
-5. **Watch ingestion (optional).** If the user wants live progress, call `check_task_status(task_id)` every ~5 seconds until status is `success` or `failure`. Treat document completion and fundamentals completion as separate signals.
+5. **Watch ingestion (optional).** If the user wants live progress, read `ololand://deals/{deal_id}` with `resources/read` every ~5 seconds, for at most ~2 minutes, until `data_collection_status` leaves `phase1_running` (public: `phase1_done`, or `failed`) or `none` (private: `completed`, or `failed`). The deal record is the better signal than `check_task_status`, whose SUCCESS only means the task ended. Treat document completion and fundamentals completion (`research_seed_metadata.fundamentals`) as separate signals.
 
 ## Disambiguation pattern
 
