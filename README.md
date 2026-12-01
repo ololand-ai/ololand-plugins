@@ -2,7 +2,7 @@
 
 > The verifier stack for buy-side underwriting, as installable agent plugins.
 
-This repo is OloLand's plugin marketplace for **Claude Cowork** (Claude Desktop), **Claude Code** (CLI), **Codex**, and **Cursor / Grok Bot**. It hosts the OloLand plugins that augment Anthropic's first-party finance plugin lineup (`private-equity`, `financial-analysis`, `investment-banking`, `equity-research`, `wealth-management`) and expose the same OloLand MCP server on Cursor-format hosts.
+This repo is OloLand's plugin marketplace for **Claude Cowork** (Claude Desktop), **Claude Code** (CLI), **Codex**, **Cursor / Grok Bot**, and **Google Antigravity**. It hosts the OloLand plugins that augment Anthropic's first-party finance plugin lineup (`private-equity`, `financial-analysis`, `investment-banking`, `equity-research`, `wealth-management`) and expose the same OloLand MCP server on Cursor-format and Antigravity hosts.
 
 > *Anthropic ships breadth. OloLand ships depth.*
 > Same Cowork session. Deterministic computation. Defensible record.
@@ -24,7 +24,7 @@ The plugins compose additively with each other and with Anthropic's first-party 
 
 ## Maintainer workflow
 
-This repository generates Claude, Codex, and Cursor / Grok Bot plugin artifacts
+This repository generates Claude, Codex, Cursor / Grok Bot, and Google Antigravity plugin artifacts
 from canonical YAML metadata. Edit `marketplace.yaml` and `plugins/*/plugin.yaml`,
 then run:
 
@@ -57,6 +57,22 @@ When a trial ends without a plan the account becomes read-only: existing deals c
 4. The host manages the authorized connection. Verify access with a read-only request, such as listing the deals available to that connection, before starting analysis.
 
 Do not paste credentials into chat or ask the plugin to read them from local files or environment variables. If the host cannot complete OAuth, report the connection gap and stop dependent work. Installing the plugin, seeing tools listed, or granting scopes does not establish that every workflow has been tested.
+
+---
+
+## Install — Google Antigravity
+
+Antigravity ships two native plugin bundles under [`antigravity/`](./antigravity/) generated from the same canonical sources:
+
+- **[`antigravity/ololand`](./antigravity/ololand)** — Unified OloLand plugin (DD + Forensic QoE + 14-section CIM) behind a single OAuth Streamable HTTP MCP server (`https://api.ololand.ai/mcp`), 31 skills (24 domain skills + 7 promoted workflows), all remaining command runbooks in `skills/<domain>/references/`, 3 specialist subagents (`dd-analyst`, `forensic-screener`, `war-game-strategist`), and always-on guardrails (`rules/AGENTS.md`).
+- **[`antigravity/ololand-compliance-hooks`](./antigravity/ololand-compliance-hooks)** — Toggleable Antigravity lifecycle hooks (`hooks.json`): SessionStart banner, PreToolUse MNPI guard, PreToolUse citation enforcer on prose writes, and local audit/provenance NDJSON ledgers (`~/.ololand/`).
+
+```bash
+agy plugin install https://github.com/ololand-ai/ololand-plugins/tree/main/antigravity/ololand
+agy plugin install https://github.com/ololand-ai/ololand-plugins/tree/main/antigravity/ololand-compliance-hooks
+```
+
+After install, connect the `ololand` MCP server via Antigravity's OAuth flow on `https://api.ololand.ai`. See [docs/antigravity-install.md](./docs/antigravity-install.md) for full setup, local validation (`agy plugin validate --strict`), and troubleshooting.
 
 ---
 

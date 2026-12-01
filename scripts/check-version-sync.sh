@@ -130,6 +130,28 @@ for entry in cursor["plugins"]:
   fi
 fi
 
+if [ -d "$repo_root/antigravity" ]; then
+  ag_drift="$(python3 -c '
+import json, os, sys
+
+claude_path, repo_root = sys.argv[1], sys.argv[2]
+claude = {p["name"]: p["version"] for p in json.load(open(claude_path))["plugins"]}
+pairs = [("ololand", "ololand-dd"), ("ololand-compliance-hooks", "ololand-compliance-hooks")]
+for ag_name, src_name in pairs:
+    manifest_path = os.path.join(repo_root, "antigravity", ag_name, "plugin.json")
+    if not os.path.isfile(manifest_path):
+        print(f"missing Antigravity manifest: {ag_name} {manifest_path}")
+        continue
+    ag_ver = json.load(open(manifest_path)).get("version")
+    if ag_ver != claude.get(src_name):
+        print(f"version drift: antigravity/{ag_name}={ag_ver} {src_name}={claude.get(src_name)}")
+' "$marketplace_json" "$repo_root")"
+  if [ -n "$ag_drift" ]; then
+    echo "$ag_drift" >&2
+    drift=1
+  fi
+fi
+
 if [ "$drift" -ne 0 ]; then
   echo "update marketplace.json, each plugin's plugin.json, and the root README's plugin table to agree before committing." >&2
   exit 1

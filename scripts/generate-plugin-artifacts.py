@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Claude, Codex, and Cursor plugin artifacts from canonical YAML metadata."""
+"""Generate Claude, Codex, Cursor, and Antigravity plugin artifacts from canonical YAML metadata."""
 
 from __future__ import annotations
 
@@ -16,6 +16,8 @@ except ImportError as exc:
     raise SystemExit(
         "PyYAML is required. Run: python3 -m pip install -r scripts/requirements.txt"
     ) from exc
+
+from antigravity_builder import sync_antigravity_plugins
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -546,6 +548,7 @@ def main() -> int:
         args.check,
         drift,
     )
+    sync_antigravity_plugins(REPO_ROOT, plugins, args.check, drift)
 
     if drift:
         print("Generated plugin artifacts are stale:", file=sys.stderr)
