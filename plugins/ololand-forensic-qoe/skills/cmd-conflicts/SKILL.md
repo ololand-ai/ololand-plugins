@@ -42,7 +42,7 @@ This is an asynchronous managed-agent run. Do not expect an immediate answer; st
    - `tool_calls` — how many engine calls the detector made.
    - `report_visibility: "withheld"` — the report text is **not returned over MCP**. It has not yet passed OloLand's output check, so OloLand keeps it on the server.
 
-   If `error_code` is `result_unreadable`, the scan finished but its record could not be read; report that and stop.
+   If `error_code` is `result_unreadable`, the scan finished but its record could not be read; report that and stop. If `SUCCESS` carries no `result` at all (an older server), report that the scan completed and its ids are not available.
 
    Never invent, summarize or guess the conflicts: you have not seen them. Tell the user the scan completed and where it is recorded, and that the report itself cannot be shown in this connection yet.
 

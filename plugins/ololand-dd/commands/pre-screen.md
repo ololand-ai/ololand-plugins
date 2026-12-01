@@ -56,7 +56,7 @@ Call `create_deal` with:
 - `hint` — `"public"`
 - `analysis_policy` — `"screen"` (canonical; `deal_mode="screening"` is a compatibility alias)
 
-Capture the `deal_id` and `task_id` from the response. Watch ingestion by reading `ololand://deals/{deal_id}` with `resources/read` until `data_collection_status` leaves `phase1_running` (`check_task_status` does not track this task).
+Capture the `deal_id` and `task_id` from the response. Watch ingestion by reading `ololand://deals/{deal_id}` with `resources/read` until `data_collection_status` leaves `phase1_running`.
 
 ### Public ingestion readiness gate (required before any Monte Carlo call)
 
@@ -131,7 +131,7 @@ Call `create_deal` with:
 - `counter_party_10k` (80) — public filer 10-K / 10-Q mentions of the target.
 - `usaspending` (70) — federal contract awards.
 
-Read `ololand://deals/{deal_id}` with `resources/read` until `data_collection_status` is `completed` (or `failed`: report the research seed as unavailable). Typical end-to-end: 30-90s. `check_task_status` does not track this task.
+Read `ololand://deals/{deal_id}` with `resources/read` until `data_collection_status` is `completed` (or `failed`: report the research seed as unavailable). Typical end-to-end: 30-90s.
 
 ### Step 3-Private — Inspect the PCS + signal evidence
 

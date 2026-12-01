@@ -29,7 +29,7 @@ Run the deal-scoped Quality of Earnings workbench. The backend auto-hydrates fro
 QoE findings are only as good as the documents agree with each other. When the user asks to "find contradictions", "check the documents against each other", or is prepping a data-room quality read, run the cross-document conflict detector:
 
 1. Call `run_conflict_detection(deal_id)`. This dispatches the Deal Document Conflict Detector over the cross-doc reconciliation engines, surfacing conflicts across financials, dates, entities, and terms. It returns a `task_id` and dual-writes a replayable `agent_runs` row plus a `conflict_report` artifact.
-2. Poll `check_task_status(task_id)` until `state` is `SUCCESS`, `FAILURE` or `REVOKED` (it runs async). On `SUCCESS`, `result` holds the `run_id`, `artifact_id` and engine-call count only: the conflict report text is not returned over MCP yet.
+2. Poll `check_task_status(task_id)` until `state` is `SUCCESS`, `FAILURE` or `REVOKED` (it runs async). On `SUCCESS`, `result` (when present) holds the `run_id`, `artifact_id` and engine-call count only: the conflict report text is not returned over MCP yet.
 3. Do not invent or summarize conflicts you have not seen. For QoE evidence on disagreeing figures, call `reconcile_documents(deal_id)`, which returns the conflicting values with their sources; a management figure that contradicts the CPA financials is a QoE concern, not a footnote. Cite the two conflicting documents for each finding.
 
 This is the all-in-one equivalent of the standalone `ololand-forensic-qoe` plugin's `/conflicts` command.
