@@ -102,6 +102,22 @@ class AntigravityBundleTests(unittest.TestCase):
                         )
                         self.assertIn(expected_name, all_refs)
 
+    def test_renamed_skill_and_relative_command_paths_are_rewritten(self):
+        ic_memo_text = (AG_OLOLAND / "skills" / "ic-memo" / "SKILL.md").read_text(encoding="utf-8")
+        non_comment_ic = "\n".join(
+            l for l in ic_memo_text.splitlines() if not l.lstrip().startswith("<!-- ")
+        )
+        self.assertIn("/ic-memo <deal_id>", non_comment_ic)
+        self.assertNotIn("/ic-memo-skeptical", non_comment_ic)
+
+        val_text = (AG_OLOLAND / "skills" / "financial-valuation" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`/ic-memo`", val_text)
+        self.assertNotIn("/ic-memo-skeptical", val_text)
+
+        sourcing_text = (AG_OLOLAND / "skills" / "deal-sourcing" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("`./references/source.md`", sourcing_text)
+        self.assertNotIn("../../commands/source.md", sourcing_text)
+
     def test_validator_rejects_invalid_model_and_folder_name_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
             plugin_dir = Path(tmp) / "bad-plugin"

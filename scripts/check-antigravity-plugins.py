@@ -55,6 +55,8 @@ SECRET_PATTERNS = (
     re.compile(r"\bsk-[A-Za-z0-9]{16,}"),
 )
 REF_LINK_RE = re.compile(r"\]\(\./(references/[^)]+)\)")
+STALE_CMD_PATH_RE = re.compile(r"(?:\.\./)+commands/[a-z0-9_-]+\.md")
+STALE_PROMOTED_RE = re.compile(r"/ic-memo-skeptical(?![a-z0-9-])")
 RULES_MAX_BYTES = 24_000
 
 
@@ -252,6 +254,21 @@ def check_skills(plugin_root: Path, repo_root: Path, findings: Findings) -> None
             if not ref_target.is_relative_to(skill_dir.resolve()) or not ref_target.is_file():
                 findings.error(
                     f"{rel(skill_md, repo_root)}: broken reference link ./{ref_rel}"
+                )
+
+        for md_file in [skill_md, *sorted((skill_dir / "references").glob("*.md"))] if (skill_dir / "references").is_dir() else [skill_md]:
+            non_comment = "\n".join(
+                line
+                for line in md_file.read_text(encoding="utf-8").splitlines()
+                if not line.lstrip().startswith("<!-- ")
+            )
+            if STALE_CMD_PATH_RE.search(non_comment):
+                findings.error(
+                    f"{rel(md_file, repo_root)}: contains unrewritten relative commands/*.md path"
+                )
+            if STALE_PROMOTED_RE.search(non_comment):
+                findings.error(
+                    f"{rel(md_file, repo_root)}: references /ic-memo-skeptical instead of promoted /ic-memo"
                 )
 
 

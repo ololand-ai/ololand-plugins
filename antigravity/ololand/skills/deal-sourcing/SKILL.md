@@ -41,7 +41,7 @@ objects unchanged; external research belongs in a labeled research artifact
 unless a supported ingestion tool returns persisted source identities.
 
 For source-access inspection or an on-demand watchlist brief, follow the
-`connections` or `brief` workflow in `../../commands/source.md` instead of this
+`connections` or `brief` workflow in `./references/source.md` instead of this
 discovery/write pipeline. In brief mode use existing records read-only,
 preserve pass reasons, and distinguish initial snapshots from dated changes.
 Never treat a prepared brief as an activated recurring delivery.

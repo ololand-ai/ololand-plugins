@@ -366,13 +366,59 @@ def _build_rules_agents_md() -> str:
     )
 
 
-def _convert_agent_markdown(source_path: Path) -> str:
+def _rewrite_antigravity_body(
+    body: str,
+    current_skill: str | None,
+    command_targets: dict[str, tuple[str, str]],
+) -> str:
+    """Adapt Claude/Codex command paths and renamed promoted command names for Antigravity.
+
+    - Rewrites relative `../../commands/<cmd>.md` (or `../commands/<cmd>.md`) paths to
+      their generated Antigravity location (`./references/<file>` when in the same
+      skill, or `../<skill>/<rel>` when in another skill).
+    - Rewrites slash-command mentions of promoted commands that were renamed for
+      Antigravity (e.g. `/ic-memo-skeptical` -> `/ic-memo`) so usage lines and
+      bounded authorization clauses match the installed Antigravity skill name.
+    """
+    # 1. Rewrite relative ../../commands/<stem>.md or ../commands/<stem>.md paths.
+    def _replace_cmd_path(match: re.Match[str]) -> str:
+        stem = match.group(1)
+        target = command_targets.get(stem)
+        if target is None:
+            return match.group(0)
+        owner_skill, rel_inside_skill = target
+        if current_skill == owner_skill:
+            return f"./{rel_inside_skill}"
+        return f"../{owner_skill}/{rel_inside_skill}"
+
+    updated = re.sub(
+        r"(?:\.\./)+commands/([a-z0-9_-]+)\.md",
+        _replace_cmd_path,
+        body,
+    )
+
+    # 2. Rewrite renamed promoted slash commands (e.g. /ic-memo-skeptical -> /ic-memo).
+    for _, src_stem, target_skill in PROMOTED_COMMANDS:
+        if src_stem != target_skill:
+            updated = re.sub(
+                rf"/{re.escape(src_stem)}(?![a-z0-9-])",
+                f"/{target_skill}",
+                updated,
+            )
+
+    return updated
+
+
+def _convert_agent_markdown(
+    source_path: Path, command_targets: dict[str, tuple[str, str]]
+) -> str:
     metadata, body = _split_frontmatter(source_path.read_text(encoding="utf-8"))
     name = str(metadata.get("name") or source_path.stem)
     description = str(metadata.get("description") or "").strip()
     if not description:
         raise ValueError(f"{source_path}: agent description is required")
 
+    adapted_body = _rewrite_antigravity_body(body, None, command_targets)
     return (
         "\n".join(
             [
@@ -386,7 +432,7 @@ def _convert_agent_markdown(source_path: Path) -> str:
                 "",
                 f"<!-- {ANTIGRAVITY_GENERATED_MARKER} -->",
                 "",
-                body.rstrip(),
+                adapted_body.rstrip(),
             ]
         )
         + "\n"
@@ -394,7 +440,10 @@ def _convert_agent_markdown(source_path: Path) -> str:
 
 
 def _convert_promoted_command_to_skill(
-    command_path: Path, skill_name: str, source_plugin: str
+    command_path: Path,
+    skill_name: str,
+    source_plugin: str,
+    command_targets: dict[str, tuple[str, str]],
 ) -> tuple[str, str | None]:
     """Convert a promoted command to an Antigravity SKILL.md.
 
@@ -409,6 +458,7 @@ def _convert_promoted_command_to_skill(
     if not description:
         raise ValueError(f"{command_path}: command description is required")
 
+    adapted_body = _rewrite_antigravity_body(body, skill_name, command_targets)
     frontmatter = "\n".join(
         [
             "---",
@@ -424,7 +474,7 @@ def _convert_promoted_command_to_skill(
     ]
     if argument_hint:
         body_lines.extend([f"> **Arguments:** `{argument_hint}`", ""])
-    body_lines.append(body.rstrip())
+    body_lines.append(adapted_body.rstrip())
     inline_body = "\n".join(body_lines) + "\n"
 
     if len(inline_body.encode("utf-8")) <= SKILL_BODY_MAX_BYTES:
@@ -432,11 +482,11 @@ def _convert_promoted_command_to_skill(
 
     headings = [
         line.strip()
-        for line in body.splitlines()
+        for line in adapted_body.splitlines()
         if line.startswith("## ") or line.startswith("### ")
     ]
     title_line = next(
-        (line.strip() for line in body.splitlines() if line.startswith("# ")),
+        (line.strip() for line in adapted_body.splitlines() if line.startswith("# ")),
         f"# /{skill_name}",
     )
     summary_lines = [
@@ -462,29 +512,35 @@ def _convert_promoted_command_to_skill(
             level_prefix = "  - " if heading.startswith("### ") else "- "
             summary_lines.append(f"{level_prefix}{heading.lstrip('# ')}")
 
-    _, ref_text = _convert_command_to_reference(command_path, source_plugin)
+    _, ref_text = _convert_command_to_reference(
+        command_path, source_plugin, skill_name, command_targets
+    )
     return frontmatter + "\n".join(summary_lines).rstrip() + "\n", ref_text
 
 
 def _convert_command_to_reference(
-    command_path: Path, source_plugin: str
+    command_path: Path,
+    source_plugin: str,
+    owner_skill: str,
+    command_targets: dict[str, tuple[str, str]],
 ) -> tuple[str, str]:
     metadata, body = _split_frontmatter(command_path.read_text(encoding="utf-8"))
     description = str(metadata.get("description") or "").strip()
     argument_hint = str(metadata.get("argument-hint") or "").strip()
 
+    adapted_body = _rewrite_antigravity_body(body, owner_skill, command_targets)
     header = [
         f"<!-- {ANTIGRAVITY_GENERATED_MARKER} Source: plugins/{source_plugin}/commands/{command_path.name} -->",
         "",
     ]
-    if not body.lstrip().startswith("# "):
+    if not adapted_body.lstrip().startswith("# "):
         header.extend([f"# /{command_path.stem}", ""])
     if description:
         header.extend([f"**Summary:** {description}", ""])
     if argument_hint:
         header.extend([f"**Arguments:** `{argument_hint}`", ""])
 
-    text = "\n".join(header) + body.rstrip() + "\n"
+    text = "\n".join(header) + adapted_body.rstrip() + "\n"
     return description, text
 
 
@@ -492,6 +548,7 @@ def _build_skill_with_references(
     source_path: Path,
     target_skill_name: str,
     references: list[tuple[str, str, str]],
+    command_targets: dict[str, tuple[str, str]],
     extra_note: str = "",
 ) -> str:
     """Build an Antigravity SKILL.md whose YAML `name` matches its folder name."""
@@ -500,6 +557,7 @@ def _build_skill_with_references(
     if not description:
         raise ValueError(f"{source_path}: skill description is required")
 
+    adapted_body = _rewrite_antigravity_body(body, target_skill_name, command_targets)
     sections = [
         "---",
         f"name: {target_skill_name}",
@@ -508,7 +566,7 @@ def _build_skill_with_references(
         "",
         f"<!-- {ANTIGRAVITY_GENERATED_MARKER} -->",
         "",
-        body.rstrip(),
+        adapted_body.rstrip(),
     ]
 
     if extra_note:
@@ -637,6 +695,35 @@ def collect_unified_expected_files(
         (src, cmd): target for src, cmd, target in PROMOTED_COMMANDS
     }
 
+    # Pre-compute where every command lands so relative ../../commands/<cmd>.md
+    # links inside skills/commands can be rewritten accurately in one pass.
+    command_targets: dict[str, tuple[str, str]] = {}
+    for src_plugin in UNIFIED_SOURCE_PLUGINS:
+        commands_dir = repo_root / "plugins" / src_plugin / "commands"
+        if not commands_dir.is_dir():
+            continue
+        for cmd_path in sorted(commands_dir.glob("*.md")):
+            cmd_stem = cmd_path.stem
+            promoted_name = promoted_lookup.get((src_plugin, cmd_stem))
+            if promoted_name is not None:
+                command_targets.setdefault(cmd_stem, (promoted_name, "SKILL.md"))
+                continue
+            if src_plugin == "ololand-dd":
+                owner_skill = DD_COMMAND_DOMAIN_MAP.get(cmd_stem, "due-diligence")
+                ref_filename = f"{cmd_stem}.md"
+            elif src_plugin == "ololand-forensic-qoe":
+                owner_skill = "forensic-qoe"
+                ref_filename = (
+                    "forensic-verify.md" if cmd_stem == "verify" else f"{cmd_stem}.md"
+                )
+            elif src_plugin == "cim-generator":
+                owner_skill = "cim-generation"
+                ref_filename = f"{cmd_stem}.md"
+            else:
+                owner_skill = "due-diligence"
+                ref_filename = f"{cmd_stem}.md"
+            command_targets.setdefault(cmd_stem, (owner_skill, f"references/{ref_filename}"))
+
     # 1. Manifest, MCP config, always-on rules, and icon.
     manifest = _build_unified_manifest(plugins_by_name)
     text_files[out_root / "plugin.json"] = _json_text(manifest)
@@ -654,7 +741,7 @@ def collect_unified_expected_files(
     for agent_path in sorted(agents_src_dir.glob("*.md")):
         agent_names.append(agent_path.stem)
         text_files[out_root / "agents" / agent_path.name] = _convert_agent_markdown(
-            agent_path
+            agent_path, command_targets
         )
 
     # 3. Map all commands from the 3 source plugins either to promoted top-level
@@ -673,7 +760,7 @@ def collect_unified_expected_files(
             if promoted_name is not None:
                 promoted_names.append(promoted_name)
                 skill_text, overflow_ref = _convert_promoted_command_to_skill(
-                    cmd_path, promoted_name, src_plugin
+                    cmd_path, promoted_name, src_plugin, command_targets
                 )
                 text_files[out_root / "skills" / promoted_name / "SKILL.md"] = skill_text
                 if overflow_ref is not None:
@@ -697,7 +784,9 @@ def collect_unified_expected_files(
                 owner_skill = "due-diligence"
                 ref_filename = f"{cmd_stem}.md"
 
-            summary, ref_text = _convert_command_to_reference(cmd_path, src_plugin)
+            summary, ref_text = _convert_command_to_reference(
+                cmd_path, src_plugin, owner_skill, command_targets
+            )
             ref_path = out_root / "skills" / owner_skill / "references" / ref_filename
             if ref_path in text_files:
                 raise ValueError(f"Duplicate Antigravity reference path: {ref_path}")
@@ -742,6 +831,7 @@ def collect_unified_expected_files(
                 skill_md,
                 target_name,
                 references_by_skill.get(target_name, []),
+                command_targets,
                 extra_note=extra_note,
             )
 
