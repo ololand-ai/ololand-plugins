@@ -1,119 +1,115 @@
 ---
-description: Draft an in-session IC investment memo with one bounded Monte Carlo run using the skeptical tile-stitching pattern — public-facts refresh, individual engine tiles, web fetches, and explicit gap-vs-finding framing. Refuses to render against a stale stored deal record or an unbound simulation.
+description: Draft an in-session skeptical IC memo with one bounded Monte Carlo run (default), or create and iterate persisted blueprint-driven IC Memo Studio revisions (--blueprint <slug>) with Copy-on-Write section editing, redlines, and full-document verification. Refuses stale public records, unbound simulations, and MCP archival locks.
 ---
 
-# Skeptical IC Memo
+# Skeptical IC Memo & Memo Studio
 
-Compose an IC-defensible investment memo using OloLand's lower-level tile + web-fetch pattern. Designed to produce the output style that survives IC scrutiny — every $-figure cited, every engine output framed as `[finding]` or `[gap]`, no boilerplate gating conditions, no overtrusted simulation outputs.
+Two explicit modes — pick one based on whether `--blueprint <slug>` (or iterative persisted-revision work) is requested:
 
-This is the **preferred** memo entry point as of 2026-05-12. `run_due_diligence` is a separate bounded extraction pipeline; it does not run valuation, war-game, forensic QoE, conflict detection, or memo generation. The deprecated `generate_investment_memo` entry point invokes the memo task without the public-facts freshness precondition. `/ic-memo-skeptical` makes each additional read or bounded engine call explicit and hard-codes the orchestration that produces tighter artifacts.
+1. **Skeptical In-Session Mode (default, no `--blueprint`)** — Produces an unpersisted, IC-defensible draft from explicit tile reads + web fetches + one bounded Monte Carlo run, with every dollar figure cited and every engine output framed as `[finding]` or `[gap]`.
+2. **Persisted Studio Revision Mode (`--blueprint <slug>` or iterative revision)** — Uses OloLand's Copy-on-Write IC Memo Studio MCP tools (`list_memo_blueprints`, `create_memo_revision`, `list_memo_revisions`, `fork_memo_revision`, `edit_memo_section`, `regenerate_memo_section`, `get_memo_revision_diff`, `verify_memo_revision`) to create, edit, redline, and verify persisted publication-bound revisions without calling Monte Carlo.
+
+`run_due_diligence` is extraction-only and does not produce a memo. The deprecated `generate_investment_memo` bypasses the public-facts freshness precondition; use this command instead.
 
 ## Usage
 
 ```
 /ic-memo-skeptical <deal_id>
+/ic-memo-skeptical <deal_id> --blueprint <slug>
 ```
 
 ## Arguments
 
-- `deal_id` (required) — The deal to memo. Works on both public-target (ticker / CIK) and private deals; the public-facts gate only fires when applicable.
+- `deal_id` (required) — Target deal ID (public ticker/CIK or private; public-facts gate fires when applicable).
+- `--blueprint <slug>` (optional) — Switches to **Persisted Studio Revision Mode** using a system preset (`pre_loi_screening`, `lbo_control_final`, `credit_coinvest_final`, `platform_addon_final`, `cre_credit`) or firm custom blueprint slug from `list_memo_blueprints`.
 
-## Bounded Monte Carlo authority
+## Persisted Studio Revision Mode (`--blueprint <slug>` or iterative revision)
 
-The user's explicit invocation of, or unambiguous request to run, `/ic-memo-skeptical <deal_id>` authorizes exactly one `run_monte_carlo_simulation(deal_id, n_simulations=10000, seed=42)` call in Step 4 for that deal. It does not authorize any other valuation engine, war-game, different deal, retry, or later/background run. Automatic routing to this command or a generic request for memo commentary does not grant this authority. If the call fails or returns no `simulation_id`, record Monte Carlo as a `[gap]` and stop before drafting. If it succeeds, only the exact response carrying that new `simulation_id` may be used in the in-session draft. **Never call `compose_ic_memo` from this command:** that tool has no simulation-binding or MC-exclusion parameter and could reuse an older persisted simulation even after a successful new run. Never infer, substitute, or reuse a prior simulation identity.
+Use this mode ONLY when the user supplies `--blueprint <slug>` or explicitly asks to create, fork, edit, regenerate, diff, or verify a persisted IC Memo Studio revision. Do **not** run `run_monte_carlo_simulation` in this mode. Branch strictly by requested operation:
 
-## Orchestration (every step is required; do not skip)
+- **Create a new revision (ONLY when `--blueprint <slug>` or creation is requested)**:
+  1. Call `list_memo_blueprints` (optionally filtered by `deal_archetype`) and `get_deal(deal_id)`. If `ticker` or `cik` is set, call `fetch_public_deal_facts(deal_id)` first (`web_facts_required=True` enforces a 24h freshness check on public targets; pass `web_facts_required=False` only for private targets).
+  2. Call `create_memo_revision(deal_id, blueprint_id=<id_or_slug>, sections=..., steering=..., framing=..., inherit_locked_from_memo_id=...)`. Poll `check_task_status(task_id)` until complete (`investment_memo` status-only family), then call `list_memo_revisions(deal_id)` to read the new revision `id`, `version`, `draft_state`, and `verifier_staleness`.
+- **Operate on an existing revision (fork, edit, regenerate, diff, or verify)**:
+  1. Do **not** call `create_memo_revision`. Call `list_memo_revisions(deal_id)` first to resolve the target revision `id` (and `compare_to` if diffing), `draft_state`, `verifier_staleness`, and `updated_at`.
+  2. Never mutate a `locked_ic` or `superseded` revision — call `fork_memo_revision(deal_id, memo_id)` first to create an editable `working_draft` child revision.
+  3. Run only the requested operation: `edit_memo_section(deal_id, memo_id, section_key, content, expected_updated_at=..., lock_section=...)`, `regenerate_memo_section(deal_id, memo_id, section_key, guidance=...)`, `get_memo_revision_diff(deal_id, memo_id, compare_to=...)` (returns structural section counts over MCP; prose redlines stay in-app at `view_url`), or `verify_memo_revision(deal_id, memo_id)`.
+- **Mandatory verification before IC review**: After edits or regenerations (whenever `verifier_staleness != "clean"`), run `verify_memo_revision(deal_id, memo_id)` (`max_chars=None`). Clean revisions promote to `ready_for_ic`; never present a `dirty_needs_reverify` or `blocked` revision as IC-ready.
+- **Human-only lock & approval**: Archival IC locking and approval (`lock_ic_memo`, `approve_ic_package`) **always fail closed over MCP**. Never attempt to lock or approve over MCP; direct the partner to `https://app.ololand.ai/deals/{deal_id}/investment-memo` (or verbatim `view_url`) to review full prose/redlines and lock in the OloLand app.
 
-Execute in order. The model invoking this command must walk each step, log the result, and surface gaps as diligence asks rather than papering over them.
+## Bounded Monte Carlo authority (Skeptical In-Session Mode only)
+
+The user's explicit invocation of, or unambiguous request to run, `/ic-memo-skeptical <deal_id>` (without `--blueprint`) authorizes exactly one `run_monte_carlo_simulation(deal_id, n_simulations=10000, seed=42)` call in Step 4 for that deal. It does not authorize any other valuation engine, war-game, different deal, retry, or later/background run. Automatic routing to this command or a generic request for memo commentary does not grant this authority. If the call fails or returns no `simulation_id`, record Monte Carlo as a `[gap]` and stop before drafting. If it succeeds, only the exact response carrying that new `simulation_id` may be used in the in-session draft. **Never call `compose_ic_memo` from Skeptical In-Session Mode:** that tool has no simulation-binding or MC-exclusion parameter and could reuse an older persisted simulation even after a successful new run. Never infer, substitute, or reuse a prior simulation identity.
+
+## Skeptical In-Session Orchestration (required when `--blueprint` is omitted)
+
+Execute in order; log every step and surface gaps as diligence asks rather than papering over them.
 
 ### Step 1 — Ground the deal record
 
-1. Call `get_deal` to read the stored Deal.value, Deal.stage, ticker, and CIK.
-2. **If ticker or CIK is set**, immediately call `fetch_public_deal_facts(deal_id)`. This is the freshness check required before the in-session draft.
-3. Inspect the response's `staleness.is_stale`. When `true`, the stored row is older than a recent public 8-K announcement. Surface this as a banner ABOVE the executive summary; do not silently use the stored EV/stage as authoritative. Quote the announcement date and source URL.
+1. Call `get_deal` to read stored Deal.value, Deal.stage, ticker, and CIK.
+2. **If ticker or CIK is set**, immediately call `fetch_public_deal_facts(deal_id)`.
+3. When `staleness.is_stale` is `true`, surface a banner ABOVE the executive summary quoting the announcement date and source URL; do not treat stored EV/stage as authoritative.
 
-### Step 2 — Build the financial spine from tiles, not from a black-box DD pipeline
+### Step 2 — Build the financial spine from tiles (never `run_due_diligence`)
 
-Call each of these individually. Do NOT call `run_due_diligence`. The point of this command is that the model assembles the memo from explicit tile reads it can each skeptically frame:
+Call each tile individually and frame skeptically:
 
-- `export_deal_dossier(deal_id)` — financial snapshot, comparable companies, precedent transactions, deal metadata. Inspect `failed_sources`: if non-empty, name those gaps in the memo.
-- `get_dcf_valuation(deal_id)` — DCF enterprise value, equity value, WACC, terminal growth. Note whether the run uses a Gordon Growth perpetuity or a transaction-multiple exit; both are valid but produce different EVs.
-- `render_risk_matrix_tile(deal_id)` and `get_deal_indicators(deal_id)` — risk-taxonomy concentration (67 categories / 311 risk factors) + deal health score. Do NOT paste the raw 85+ risk count; use the ranked clusters that come back in the tile.
-- `analyze_forensic_qoe(deal_id)` — Beneish M-Score, Benford's Law, EBITDA bridge, lapping detection. For each primitive, classify the output as `[finding]` (engine ran, result computed) or `[gap]` (status in `{insufficient_data, insufficient_sample, not_reliable, unavailable, not_computed}` — diligence ask, not clean bill of health).
-- `find_similar_deals(deal_id)` — institutional memory check. If the response is `status: "no_usable_corpus"`, say so explicitly; do not fabricate a cohort.
+- `export_deal_dossier(deal_id)` — financial snapshot, comps, precedents, metadata; name any non-empty `failed_sources` as gaps.
+- `get_dcf_valuation(deal_id)` — DCF EV, equity value, WACC, terminal growth; state perpetuity vs exit-multiple basis.
+- `render_risk_matrix_tile(deal_id)` and `get_deal_indicators(deal_id)` — ranked risk clusters (67 categories / 311 factors) and deal health score (do not paste raw counts).
+- `analyze_forensic_qoe(deal_id)` — Beneish, Benford, EBITDA bridge, lapping; classify each primitive as `[finding]` or `[gap]` (`insufficient_data`, `insufficient_sample`, `not_reliable`, `unavailable`, `not_computed`).
+- `find_similar_deals(deal_id)` — institutional memory; if `status: "no_usable_corpus"`, state explicitly and never fabricate a cohort.
 
 ### Step 3 — Web-fetch the current public record
 
-For deals with a ticker:
-- Fetch the most recent 10-K and Q-most-recent earnings release directly from SEC EDGAR or the company investor-relations page.
-- Fetch the transaction announcement press release if `fetch_public_deal_facts.facts.inferred_stage == "announced"`.
-- Cross-check the dossier's `revenue`, `ebitda`, `net_debt`, `cash` against the public filing. If they disagree by more than 2%, note as a reconciliation gap.
-
-For private deals, skip this step. The freshness gate doesn't apply.
+For deals with a ticker (skip for private deals):
+- Fetch the latest 10-K, latest earnings release, and (if `inferred_stage == "announced"`) transaction press release from SEC EDGAR or IR.
+- Cross-check dossier `revenue`, `ebitda`, `net_debt`, and `cash` against the filing; flag discrepancies >2% as reconciliation gaps.
 
 ### Step 4 — Run the one authorized Monte Carlo strictly as a diligence prompt
 
-- Under the bounded authority above, call `run_monte_carlo_simulation(deal_id, n_simulations=10000, seed=42)` exactly once. Require a non-empty `simulation_id` in that exact response before using any returned Monte Carlo value, and carry that identity into the Step 5 audit log. Inspect `assumption_provenance` per parameter. When `default_used` is true on 2+ of revenue_growth / ebitda_margin / wacc / terminal_growth, present the MC output as **sensitivity analysis ONLY** — do not cite mean / median / P5 / P95 / VaR / CVaR numerics in the main memo body. Caveat that the distribution reflects default priors and is not a defended forecast. Appendix-only. If the call fails or returns no `simulation_id`, record the exact `[gap]` statement from the authority section, **stop before Step 5 and report that governed memo drafting is unavailable because the run cannot be bound**. Do not retry or reuse any older simulation.
-- DO NOT invoke `run_war_game_simulation` from this command. War-game is opt-in; the user has to ask for it explicitly. The robustness score is a composite (35% EV stability + 35% path consistency + 30% tail resilience), not a probability, and pasting "base case is robust at 74%" as IC evidence is the exact failure mode this command exists to prevent.
+- Under the bounded authority above, call `run_monte_carlo_simulation(deal_id, n_simulations=10000, seed=42)` exactly once. Require a non-empty `simulation_id` in that exact response before using any Monte Carlo value, and log it in Step 6. When `assumption_provenance` shows `default_used` true on 2+ of `revenue_growth` / `ebitda_margin` / `wacc` / `terminal_growth`, treat output as **sensitivity analysis ONLY** (appendix-only; no mean/median/P5/P95/VaR/CVaR in main body; caveat default priors). If the call fails or returns no `simulation_id`, record the `[gap]` statement, **stop before Step 5 and report that governed memo drafting is unavailable because the run cannot be bound**. Never retry or reuse an older simulation.
+- DO NOT invoke `run_war_game_simulation` unless explicitly requested (its robustness score is a 35/35/30 composite, not a probability).
 
-### Step 5 — Draft directly from the exact collected outputs
+### Step 5 — Draft directly from collected outputs
 
-Author the memo in the current session from only the Step 1-4 responses and the public sources fetched in Step 3. Do not call `compose_ic_memo`, `generate_investment_memo`, or another persisted memo generator. Those rails cannot bind the exact Step 4 simulation, so using them would make simulation lineage ambiguous. Include the exact Step 4 `simulation_id` in the skeptic's audit log and use Monte Carlo values only from the same response that supplied it. This deliverable is an explicitly **non-persisted draft**, not a canonical IC package; canonical memo generation remains unavailable on this command until the backend exposes simulation binding or exclusion.
+Author the in-session draft strictly from Steps 1–4 and Step 3 filings. Do not call `compose_ic_memo`, `generate_investment_memo`, or `create_memo_revision` in Skeptical In-Session Mode (they cannot bind the Step 4 `simulation_id`). This deliverable is an explicitly **non-persisted draft**, not a canonical IC package.
 
-Before presenting the draft, verify the following:
+Verify before presenting:
+1. Executive Summary opens with the staleness banner when `staleness.is_stale` was `true`.
+2. Recommendation opens with exact `Pass:` / `Needs More Data:` / `Conditional Go:` / `Go:`.
+3. Every headline dollar figure carries a `[source: X]` suffix; count uncited figures yourself.
+4. Every Condition Precedent cites the engine signal that drove it (no generic boilerplate).
+5. Default-heavy MC numerics stay appendix-only and match the Step 4 `simulation_id`.
 
-1. The Executive Summary opens with the staleness banner (if `staleness.is_stale` was true in step 1).
-2. The Recommendation section opens with exactly one of `Pass:` / `Needs More Data:` / `Conditional Go:` / `Go:` (verbatim, with colon). The post-process audit will rewrite an invented label like "CONDITIONAL GO" to canonical casing, but flag if you see one.
-3. Every headline $-figure (revenue, EBITDA, debt, EV, transaction value) is followed by a `[source: X]` suffix. Scan the completed draft and count any un-cited figures yourself; this direct-draft path has no generated `metadata.citation_audit` object.
-4. The Conditions Precedent list under the Recommendation cites the engine signals each condition came from. No boilerplate "obtain legal opinion" unless tied to a specific finding.
-5. Monte Carlo numerics do not appear in the main body when the default-heavy rule in Step 4 requires appendix-only treatment, and every Monte Carlo value used comes from the response carrying the audit log's exact `simulation_id`.
-
-If any of the five checks fail, correct the in-session draft or surface the violation to the user — do not paper over it.
+Correct or surface any failure — never paper over it.
 
 ### Step 5.5 — Mandatory atomic-claim verification before FINAL
 
-A `[source: X]` suffix proves a citation was *attached*, not that the number is *correct*. The citation audit in Step 5 counts un-cited figures; it does NOT confirm the cited figures match the filing. Before presenting the memo as FINAL, verify every number against the deal's ingested documents:
-
-1. Assemble the full memo body text and call `run_atomic_verifiers(deal_id, text=<memo body>)`.
-2. Read `gate_passed` and `blocking_failures`:
-   - `gate_passed: true` → every figure is supported by the retrieved corpus. Proceed to hand-off.
-   - `gate_passed: false` → each entry in `blocking_failures` is a number the ingested filing does **not** support within tolerance (or the corpus is empty). You MUST NOT label the memo FINAL. Correct or remove every unsupported figure and regenerate, OR present the memo to the user as **DRAFT** with the `blocking_failures` list shown verbatim.
-3. Never present a memo as IC-ready / FINAL while `gate_passed` is false.
-
-`run_atomic_verifiers` checks each $-figure and percentage against the top-ranked retrieved chunks at 5% tolerance, so a number that isn't in the filing — *even with a citation attached* — fails. This is the authoring-time mirror of the deterministic gate that blocks `approve_package` server-side: a confident-but-wrong figure (e.g. a revenue number that contradicts the S-1) gets caught here, before the memo reaches committee.
+Before presenting as FINAL, call `run_atomic_verifiers(deal_id, text=<memo body>)` and read `gate_passed` and `blocking_failures`:
+- `gate_passed: true` → proceed to hand-off.
+- `gate_passed: false` → never label FINAL; fix unsupported figures or deliver as **DRAFT** with `blocking_failures` verbatim.
 
 ### Step 6 — Hand off
 
-Output the memo + a short skeptic's audit log:
-
-- Freshness: `fetch_public_deal_facts` called at <timestamp>; staleness verdict.
-- Reconciliation: any discrepancies the dossier vs public filings showed.
-- Forensic: list of `[gap]` primitives that need data pulls before bid commitment.
-- Monte Carlo lineage: exact `simulation_id` from the single authorized Step 4 response and whether its numerics were limited to the appendix.
-- Citation audit: count of un-cited $-figures (target: 0).
-- Verification: `run_atomic_verifiers` `gate_passed` verdict + count of `blocking_failures` (target: `gate_passed: true`, 0 failures). If any failures, list them — they are unsupported numbers, not minor nits.
-- Derived gating conditions: count by source class (forensic / reconciler / assumption / judgment).
-
-The user gets the non-persisted memo draft AND the audit — the audit is what differentiates this command from `/dd-analyze`.
+Output the draft + skeptic's audit log:
+- Freshness (`fetch_public_deal_facts` timestamp & verdict) and Step 3 filing reconciliations.
+- Forensic `[gap]` primitives requiring data pulls before bid commitment.
+- Monte Carlo lineage: exact Step 4 `simulation_id` and appendix-only status.
+- Citation audit: uncited dollar-figure count (target: 0).
+- Verification: `run_atomic_verifiers` `gate_passed` + `blocking_failures` count (target: `true`, 0).
+- Derived gating conditions by source class (forensic / reconciler / assumption / judgment).
 
 ## Why this command exists
 
-The Project Atlas / GBTG IC memo (2026-05-11, deal4fdd2334a0bd) was generated via `/dd-analyze` → `dd-analyst` Opus sub-agent → `generate_investment_memo`. It shipped with:
-
-- "Initial Outreach / $6.0B" stored deal facts a week after the public $6.3B announcement
-- Monte Carlo Mean $1.08B pasted as evidence against deterministic DCF $4.34B (internally contradictory)
-- War-game robustness 74% framed as IC evidence
-- "CONDITIONAL GO" — an invented verdict label, no matching enum
-- Boilerplate conditions precedent untied to engine signals
-
-The root cause is structural: a single high-level template can't be retrofitted with skepticism after the fact. `/ic-memo-skeptical` enforces the orchestration that produces tighter artifacts — at the cost of more tokens per memo, more steps for the user to follow, and no "one command, one PDF" magic.
-
-There is no fast or old memo path. Do not route a memo request to `/dd-analyze`: that command is extraction-only and does not produce an investment memo. Use this command's complete orchestration for memo generation; explain the distinction if the user asks for a faster or legacy path.
+Single-shot legacy memo prompts shipped stale EV/stage, contradictory default-prior Monte Carlo numerics, invented verdict strings, and boilerplate conditions precedent. Do not route a memo request to `/dd-analyze`: that command is extraction-only and does not produce an investment memo.
 
 ## URL Conventions (STRICT)
 
 - Domain is `app.ololand.ai`. Not `.com`. Not any other TLD.
 - Deal summary: `https://app.ololand.ai/deals/{deal_id}/summary`
+- Investment Memo Studio: `https://app.ololand.ai/deals/{deal_id}/investment-memo`
 - Risks view: `https://app.ololand.ai/deals/{deal_id}/risks`
 - Valuations: `https://app.ololand.ai/deals/{deal_id}/valuations`
 - IC package: `https://app.ololand.ai/deals/{deal_id}/ic-package`

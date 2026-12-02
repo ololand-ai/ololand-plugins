@@ -106,9 +106,13 @@ Goal: produce an IC memo that defends every $-figure and survives the approval g
 2. **`get_assumption_evidence_pack(deal_id)`** — inspect `quality_flags`. Any high/critical with `evidence_strength == "none"` will be blocked server-side (tier-2 blocker). Weak/partial high-priority surfaces as a warning in the memo narrative.
 3. **`get_ic_package(deal_id)`** — read `approval_evidence_snapshot.warnings` and pre-empt them in the memo.
 
-Then generate:
+Then author, redline, and verify persisted revisions in the IC Memo Studio (or use `/ic-memo-skeptical <deal_id>` for an unpersisted in-session skeptical draft with one bounded Monte Carlo run):
 
-- **`generate_investment_memo`** — 8-section IC memo
+- **`list_memo_blueprints`** — inspect system presets (`pre_loi_screening`, `lbo_control_final`, `credit_coinvest_final`, `platform_addon_final`, `cre_credit`) and firm custom blueprints
+- **`create_memo_revision`** — generate a blueprint-driven, publication-bound revision (poll `check_task_status`, then `list_memo_revisions`)
+- **`fork_memo_revision`**, **`edit_memo_section`**, **`regenerate_memo_section`**, **`get_memo_revision_diff`** — Copy-on-Write section editing, targeted AI rewrites, and revision redlines
+- **`verify_memo_revision`** — mandatory full-document section-scoped verifier gate (`max_chars=None`) promoting clean drafts to `ready_for_ic`
+- **Human-only lock & approval** — `lock_ic_memo` and `approve_ic_package` fail closed over MCP; partners lock and approve in the OloLand app (`/deals/{deal_id}/investment-memo` or `/deals/{deal_id}/ic-package`)
 - **`generate_cim`** — sell-side CIM if needed (14 sections)
 - **`export_deal_dossier`** — consolidated export
 
