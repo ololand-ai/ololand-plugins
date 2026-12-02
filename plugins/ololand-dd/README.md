@@ -27,7 +27,7 @@ After connecting, list the accessible deals and select the intended workspace an
 |---------|--------------|
 | `/pre-screen` | Pre-NDA public/private screen — public targets receive one bounded Monte Carlo run; private targets receive a signal-only PCS brief with valuation withheld until a dedicated governed private-company tool exists |
 | `/dd-analyze` | Run the bounded deal extraction, risk, and financial-snapshot pipeline; it does not itself authorize a fresh Monte Carlo run or perform cross-document reconciliation |
-| `/ic-memo-skeptical` | Stage-2 IC memo with one bounded Monte Carlo run, skeptical tile-stitching, public-facts freshness gate, citation audit, and explicit gap-vs-finding framing |
+| `/ic-memo-skeptical` | Stage-2 skeptical IC memo (in-session, one bounded Monte Carlo run) or persisted blueprint-driven IC Memo Studio revisions (`--blueprint <slug>`) with Copy-on-Write editing, redlines, and full-document verification |
 | `/risk-report` | Risk matrix across 67 diligence categories (311 tracked risk factors) with evidence links, dollar quantification, and industry overlays |
 | `/valuation` | Read governed DCF/LBO and source-backed Comps by default; create a DCF/LBO/Monte Carlo candidate only with explicit `/valuation <deal_id> run <method>` or `/valuation <deal_id> refresh <method>` syntax; bare and legacy method-only calls are read-only |
 | `/qoe-analysis` | Deal-scoped QoE workbench: latest cached result or fresh revenue quality, EBITDA bridge, and working-capital analysis |
@@ -135,7 +135,7 @@ Two evaluations are published with their methodology and limitations: [restateme
 | **Documents** | `list_deal_documents`, `search_deal_documents`, `upload_deal_document`, `list_deal_files`, `read_deal_file`, `grep_deal_files`, `read_section`, `read_table`, `read_note` |
 | **Extracted Knowledge** | `search_extracted_knowledge` plus compatibility aliases `query_knowledge_graph`, `get_entity_neighbors`, `search_knowledge_graph` |
 | **Cross-Deal Learning** | `find_similar_deals`, `compare_deals_by_attribute`, `get_firm_calibration`, `recall_firm_playbook`, `set_firm_playbook_criteria` |
-| **Reports + Exports** | `compose_ic_memo`, `generate_cim`, `export_deal_dossier`, `export_deal_okf_bundle` |
+| **Reports + IC Memo Studio** | `list_memo_blueprints`, `list_memo_revisions`, `create_memo_revision`, `fork_memo_revision`, `edit_memo_section`, `regenerate_memo_section`, `get_memo_revision_diff`, `verify_memo_revision`, `compose_ic_memo`, `generate_cim`, `export_deal_dossier`, `export_deal_okf_bundle` (`lock_ic_memo` fails closed over MCP — archival locking is human-only in the app) |
 | **Advisory + Managed Agents** | `list_deal_advisory_engagements`, `request_advisory_engagement`, `launch_managed_context_agent` |
 | **Deal Network** | `list_network_participants`, `create_network_listing`, `request_network_intro` |
 | **Market Intelligence** | `research_market`, `deep_market_research`, `search_pe_buyers`, `search_targets`, `search_ma_deals`, `search_precedent_deals`, `search_strategic_acquirers` |
