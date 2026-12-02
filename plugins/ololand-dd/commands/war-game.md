@@ -36,21 +36,17 @@ Users rarely pass a bare deal_id — they describe a company and a counterfactua
    - **Competitors**: Extracted from commercial DD, classified by archetype (price leader, innovation leader, fast follower, niche defender, cash cow)
    - **Market**: TAM, growth rate, switching costs from market intelligence
 3. A MaskablePPO agent runs 1000 episodes of 16-quarter simulations.
-4. Poll the `task_id` with `check_task_status`. Its `SUCCESS` `result` holds the queued `simulation_id` or `batch_id` (queued, not finished); fetch with `get_war_game_results` by that id. With no id, report it unavailable; never read the latest run.
+4. Poll the `task_id` with `check_task_status`. Its `SUCCESS` `result` holds the queued `simulation_id` or `batch_id` (queued, not finished); fetch with `get_war_game_results` by that id (non-terminal polls consume 0 credits and report `progress_pct` / `progress_stage`). With no id, report it unavailable; never read the latest run.
 5. Relay an unavailable or error status as such. Do not infer scenario output, buyer behavior, or completion from a queued task or missing result. Present predictions only from a completed result that returns its `simulation_id` and `scenario_label`; a task id, batch id, or prose description alone is not prediction provenance.
 
 ## Results
 
 For each completed scenario, report the returned values under a heading such as `Simulator prediction — simulation <simulation_id>, scenario <scenario_label>`. These prediction fields do not need document citations because the simulation identity is their provenance; any factual input or buyer premise repeated alongside them still does. The simulation returns:
 - **Optimal strategy path**: Quarter-by-quarter moves (HOLD, PRICING, PRODUCT, EXPANSION, M&A, COST_CUTTING)
-- **EV distribution**: Mean, median, P5/P25/P75/P95, VaR, CVaR
-- **Critical decision points**: Top 3 non-trivial strategic moves and when to make them
+- **EV distribution**: Mean, median, P5/P25/P75/P95, VaR, CVaR in USD billions (`ev_units`), with `tam_known`/`tam_source` and `hydration_metadata`
+- **Critical decision points**: Top 3 inflection points ranked by counterfactual `|ΔEV|` sensitivity vs. `HOLD`
 - **Competitor response patterns**: How competitors react (most active competitor, pricing pressure rate, dominant strategies)
 - **Robustness score**: 0-100 combining EV stability, path consistency, and tail resilience
-
-## Why This Matters
-
-This is the only RL-based competitive strategy simulator in the M&A market. No competitor has this. It models actual competitive dynamics — market share shifts, moat erosion, R&D investment returns — not just static scenario tables.
 
 ## Example
 
