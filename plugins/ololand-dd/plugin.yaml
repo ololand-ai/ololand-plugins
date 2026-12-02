@@ -183,7 +183,7 @@ openai:
         sourceSha256: 8679a740e6a1fa42230593984d2e683fc916932a544e83ef12725e3467c64dd3
       war-game-strategist:
         adapter: explicit-role-workflow-v1
-        sourceSha256: 686455e30f4065c08d9c5c3bceab2f444f5f4200d6e623be02255135e197105a
+        sourceSha256: 86f2057471a81ff0f5f355229d0cf89c241745cf08f5964e880b64906d500b31
 
 # Directory listing metadata; authentication remains host-managed OAuth.
 claude:
