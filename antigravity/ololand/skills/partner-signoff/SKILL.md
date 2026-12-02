@@ -39,6 +39,7 @@ Before finalizing, emit a structured sign-off prompt with four elements:
 - **Do not silently downgrade severity.** If the artifact carries a Beneish or JE finding at severity ≥ 7, the sign-off prompt MUST name it.
 - **Do not finalize on partial reconciliation.** If `check_citation_coverage` reports any claim without a source, OR if `reconcile_documents` flags an unresolved cross-document conflict, the sign-off prompt MUST list each open item before asking for approval.
 - **Re-prompt on material change.** A previously-approved artifact whose numbers, sections, or assumptions changed needs a new sign-off.
+- **Human-only lock & approval rail.** Archival IC memo locking (`lock_ic_memo`) and IC package approval (`approve_ic_package`) fail closed over MCP. For IC Memo Studio revisions, run `verify_memo_revision` first (`verifier_staleness == "clean"`, `draft_state == "ready_for_ic"`), then direct the partner to lock and approve in the OloLand web/mobile app (`/deals/{deal_id}/investment-memo` or `/deals/{deal_id}/ic-package`).
 
 ## Command Runbooks
 

@@ -1,6 +1,6 @@
 {
   "name": "ololand-dd",
-  "version": "1.29.7",
+  "version": "1.30.0",
   "description": "Institutional due diligence for M&A and private equity — deterministic DCF / LBO / Monte Carlo / real-options engines, a 311-factor risk taxonomy (67 diligence categories) with SaaS, healthcare, real-estate and industrial overlays, forensic QoE, cross-document reconciliation (CPA > tax > management > AI), war-game simulation, assumption controls that gate IC approval, deal and portfolio cockpit reads, virtual deal-team briefings, diligence-request tracking, acquisition-financing prep, company discovery and watchlists, IC-package dispatch, external-artifact grading, and a regulator-grade audit trail with replay. Three sub-agents (dd-analyst, forensic-screener, war-game-strategist). A firm's reviewed corrections and recorded outcomes feed that firm's later risk analysis. OloLand's answers and memos are written by Google Gemini (run by Google Cloud) and Anthropic Claude (through Amazon Web Services), not by the assistant you are using.",
   "author": {
     "name": "OloLand",
@@ -111,13 +111,13 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "1.29.0 adds /cockpit (deal and portfolio Cockpit plus the precomputed financial briefing), /deal-team (deal-team briefing, proposals, and asynchronous seat questions, which are still in verification), /diligence-requests (request tracking with sourced draft responses for human review), /strategy (strategy frameworks over deal evidence), and /take-private (sponsor-side price ceiling for an announced take-private, not a recommended price); extends /company-discovery, /firm-playbook, and /risk-report; and corrects plan, pricing, and evaluation wording."
+        "release_notes": "1.30.0 adds persisted IC Memo Studio revision workflows (blueprint selection, Copy-on-Write section editing and regeneration, section redlines, full-document verification, and human-only archival lock guardrails) to the IC memo command, DD analyst role, and partner sign-off workflow."
       },
       "portable": {
         "agentRoles": {
           "dd-analyst": {
             "adapter": "explicit-role-workflow-v1",
-            "sourceSha256": "68b76d6b674329f72c08836b7fbd8a20b8082cffba985cfb4363c9cc4da16cac"
+            "sourceSha256": "534c0c865ad6a8a717fa0af8eba0d1ac6c4eae10c21f41f065aab71173583044"
           },
           "forensic-screener": {
             "adapter": "explicit-role-workflow-v1",

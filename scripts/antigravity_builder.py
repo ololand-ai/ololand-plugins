@@ -344,7 +344,7 @@ def _build_rules_agents_md() -> str:
         "- Report missing documents, unrun forensic procedures, and data gaps plainly "
         "as unverified gaps rather than extrapolating.\n\n"
         "## Human-Only Governance & Auth Boundaries\n\n"
-        "- Approvals (`approve_patch`, `commit_version`, `approve_ic_package`) and "
+        "- Approvals (`approve_patch`, `commit_version`, `approve_ic_package`, `lock_ic_memo`) and "
         "billing/subscription changes are human-only in the OloLand web or mobile app; "
         "the MCP rail fails closed on approvals.\n"
         "- Connect via Antigravity's OAuth flow for `https://api.ololand.ai/mcp`. Never "
@@ -634,7 +634,7 @@ def _build_unified_readme(
         "OloLand's server-side answers and memos are written by Google Gemini "
         "(Google Cloud) and Anthropic Claude (Amazon Web Services), not by the "
         "local assistant. Approvals (`approve_patch`, `commit_version`, "
-        "`approve_ic_package`) and billing remain human-only in the OloLand app.\n"
+        "`approve_ic_package`, `lock_ic_memo`) and billing remain human-only in the OloLand app.\n"
     )
 
 
