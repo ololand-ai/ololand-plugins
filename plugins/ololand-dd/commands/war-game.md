@@ -36,7 +36,7 @@ Users rarely pass a bare deal_id — they describe a company and a counterfactua
    - **Competitors**: Extracted from commercial DD, classified by archetype (price leader, innovation leader, fast follower, niche defender, cash cow)
    - **Market**: TAM, growth rate, switching costs from market intelligence
 3. A MaskablePPO agent runs 1000 episodes of 16-quarter simulations.
-4. Poll progress with `check_task_status` when a task id is returned, then fetch results with `get_war_game_results` when the simulation id or batch id is available.
+4. Poll the `task_id` with `check_task_status`. Its `SUCCESS` `result` holds the queued `simulation_id` or `batch_id` (queued, not finished); fetch with `get_war_game_results` by that id. With no id, report it unavailable; never read the latest run.
 5. Relay an unavailable or error status as such. Do not infer scenario output, buyer behavior, or completion from a queued task or missing result. Present predictions only from a completed result that returns its `simulation_id` and `scenario_label`; a task id, batch id, or prose description alone is not prediction provenance.
 
 ## Results

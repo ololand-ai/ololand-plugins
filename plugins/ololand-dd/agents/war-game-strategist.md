@@ -52,7 +52,7 @@ This is not scenario planning. Scenario planning gives you three numbers. The wa
    - `macro_stress` — recession shock in Q5-Q8, customer churn doubles
    - `regulated_stress` — compliance regime tightens, regulated competitor behavior changes
 
-4. **Poll and fetch** — poll the returned launch `task_id` with `check_task_status`. On completion, require the returned exact `simulation_id` or `batch_id`, then call `get_war_game_results` with that identity. A task status is not a simulation result; if the launch fails, completes without an identity, or the authoritative result is unavailable/incomplete, stop and report that gap. Do not fall back to an older or merely latest run.
+4. **Poll and fetch** — poll the returned launch `task_id` with `check_task_status`. On completion, require the exact `simulation_id` or `batch_id` in the poll's `result`, then call `get_war_game_results` with that identity. A task status is not a simulation result; if the launch fails, completes without an identity, or the authoritative result is unavailable/incomplete, stop and report that gap. Do not fall back to an older or merely latest run.
 
 5. **Synthesize the strategy comparison** — Establish the authoritative returned scenario set from `get_war_game_results`, then render only those completed scenarios in a single matrix. Never add a row, result, or comparison for a requested scenario that is absent from the authoritative response:
 
