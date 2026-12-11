@@ -87,9 +87,7 @@ After connecting, list the accessible deals and select the intended workspace an
 
 ## What's Different From Raw Claude
 
-Using Claude alone on a 1,000-document data room is thorough but slow, non-deterministic, and without memory across deals. The benchmarks tell the story: LLMs fail 10–20% of complex financial calculations ([FAITH](https://arxiv.org/pdf/2508.05201v1)) and hallucinate 81% of long-context financial answers ([PHANTOM](https://openreview.net/pdf?id=5YQAo0S3Hm)). Scale errors — reporting "$150" when the answer is "$150M" — are structural, not fixable by prompting.
-
-OloLand + Claude is the one-two punch.
+Using Claude alone on a 1,000-document data room is thorough but slow, non-deterministic, and without memory across deals. The benchmarks tell the story: LLMs fail 10–20% of complex financial calculations ([FAITH](https://arxiv.org/pdf/2508.05201v1)) and hallucinate 81% of long-context financial answers ([PHANTOM](https://openreview.net/pdf?id=5YQAo0S3Hm)).
 
 ### First Punch — OloLand (the governed record and workflows)
 
@@ -105,15 +103,15 @@ OloLand separates durable source records from explicitly invoked analysis workfl
 
 ### Second Punch — Claude (the reasoning)
 
-Claude reasons over the structured, provenance-bearing evidence and completed workflow outputs that are actually available. It synthesizes, writes the memo, builds the deck, and keeps missing or unverified work visible rather than treating it as completed.
+Claude reasons over the structured, provenance-bearing evidence and completed workflow outputs that are actually available. It keeps missing or unverified work visible rather than treating it as completed.
 
 ### The Track Record
 
-Every deal compounds. Your firm's reviewed corrections and recorded outcomes are fed into that firm's later risk analysis. Outcome tracking scores predictions against actuals. Cross-deal patterns surface when the next CIM arrives. The firm's memory is institutional infrastructure, not a per-machine folder.
+Every deal compounds. Your firm's reviewed corrections and recorded outcomes are fed into that firm's later risk analysis. Outcome tracking scores predictions against actuals.
 
 ## Published evaluations
 
-Two evaluations are published with their methodology and limitations: [restatement recall](https://ololand.ai/benchmarks/restatement-recall) and [Vals finance agent](https://ololand.ai/benchmarks/vals-finance-agent).
+Two evaluations, with methodology and limitations: [restatement recall](https://ololand.ai/benchmarks/restatement-recall) and [Vals finance agent](https://ololand.ai/benchmarks/vals-finance-agent).
 
 ## MCP Tools (100+)
 
