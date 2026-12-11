@@ -34,6 +34,8 @@ Search OloLand's public M&A corpus for market context and precedent transactions
 4. **Never state a base rate, break-rate percentage, or deal-specific failure probability from this output.** `count` is a bounded page size (at most 25), not a market census. In `--gotchas` mode, frame findings strictly as: *"Historical SEC-filed deals in this sector/band that failed to close and why — verify against the target's data room."*
 5. Do not assert a sector or period has no comparable deals or deal breaks from an empty page alone; report what the query found and what `corpus_coverage` says about coverage.
 
+If a host connector could supply inputs, follow the `connectors` skill first.
+
 ## Citing
 
 Every deal with a source filing carries a `citation_number` — use it for claims about the transaction itself (parties, announcement date). For an OUTCOME, CLOSE DATE, or TERMINATION REASON / VERBATIM BREAK QUOTE specifically, cite `outcome_citation_number` as `[N]` (never raw URLs; if `outcome_citation_number` is null, state the disposition without a bracket marker). For a PREMIUM, MULTIPLE, or TARGET FINANCIAL specifically, cite `valuation_citation_numbers[<field>]` instead. All markers share one `[N]` namespace. Never attach a bracket marker to a value lacking its field-specific citation number.

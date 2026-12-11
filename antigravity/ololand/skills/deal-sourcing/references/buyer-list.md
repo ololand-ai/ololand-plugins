@@ -31,6 +31,8 @@ Aggregate repeat public strategic acquirers and roll-up platforms from OloLand's
 3. **Mandatory SEC-filing scope boundary:** Explicitly state that this ranking covers **SEC-reporting public strategic acquirers and public roll-up platforms** whose acquisitions appear in EDGAR filings. It **does not** cover non-reporting private-equity sponsors, private-to-private add-ons with no SEC filer on either side, or PE fund hold-period clocks. If the user also wants private-equity sponsor candidates, offer `mcp__ololand__search_pe_buyers` as a separate step rather than blending the two sources.
 4. **Preserve disclosure gaps:** `disclosed_ev_count` and `median_ev_ebitda` reflect only the subset of acquisitions where filings stated those figures; `NULL` means "not disclosed in the filing," never zero. Multi-filing rows of the same acquisition are already deduplicated server-side before `min_deals` is applied.
 
+If a host connector could supply inputs, follow the `connectors` skill first.
+
 ## Citing
 
 Each buyer's `sample_deals` carry a `citation_number` when an openable SEC filing URL exists. Cite sample transactions inline as `[N]` using only that `citation_number` (never raw URLs, and never attach a bracket marker to a sample deal whose `citation_number` is null).

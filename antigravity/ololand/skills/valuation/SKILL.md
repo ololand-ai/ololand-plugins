@@ -48,6 +48,8 @@ Examples:
    - **Comps**: Read returned trading-comparable and precedent-transaction observations from deal context; use `search_precedent_deals` when a public-precedent query is appropriate. Preserve the returned company/transaction identity, period and metric basis, source URL/citation mapping, and coverage warnings. Build a range only from usable observations carrying a value-specific citation or equivalent returned source mapping; a null or unsupported value is unavailable, not zero and not permission to estimate.
 6. For `all`, do not execute any method-specific mutation from step 5. In read-only mode, retrieve DCF + LBO, report Monte Carlo unavailable, and read Comps/Precedents evidence. A combined football field may include returned, meaningful model outputs that pass the full identity gate plus separately labeled Comps/Precedents ranges that pass the source-provenance gate. It must exclude every unpublished model candidate. On an explicit run/refresh, call `run_deal_model` exactly once with `stages=["dcf", "lbo"]` and call `run_monte_carlo_simulation` exactly once, then re-fetch the governed DCF and LBO and read Comps/Precedents without mutating them. These are the only mutating calls for `all`; do not repeat either call in a method branch.
 
+If a host connector could supply inputs, follow the `connectors` skill first.
+
 ## After Completion
 
 Report:

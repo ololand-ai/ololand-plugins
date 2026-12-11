@@ -41,35 +41,7 @@ silently discard one intent or chain the two write workflows.
 
 ### Connections — establish what can actually be read
 
-Inventory only tools available in this session. The plugin declares OloLand's
-MCP server; it does not install or authenticate Google Drive, Slack, Gmail,
-Calendar, Obsidian, or an internal forum connector.
-
-If the host already exposes a source connector, use it for a small read of a
-user-selected permitted source. Report the source reference, access outcome,
-and intended use. Do not infer working access from the presence of a tool.
-When no connector is available, report that gap and use a selected-file import
-or the client's connector setup flow. Never request tokens in chat.
-
-Host tools can contribute evidence to this conversation. Their credentials and
-permissions do not transfer to OloLand, and an interactive read does not create
-a persistent OloLand source or authorize a scheduled job. Before passing
-private excerpts to OloLand, establish that this transfer is within the user's
-requested scope and use only necessary content with source references. Never
-include private notes, strategy, or source excerpts in public-web queries.
-
-For the OloLand application, direct the user to Settings → Connect data sources
-(`/integrations`; older versions label it Integrations). Note that Google
-connectors are currently limited to authorized accounts (the base connection
-covers sending via Gmail and Drive files created by OloLand; Calendar is added
-on request; inbox-content reading and Drive browsing require separate workspace
-grants). For deal analysis, upload or import permitted documents into that
-deal's Data Room and verify they appear and are retrievable. Connecting alone
-does not sync a vault or import files, and do not claim Slack access from the
-Google connection. Connected Apps lists agents authorized to access OloLand,
-not external data sources.
-
-Return a table: source, access path, tested read, persistence, remaining step.
+Follow the `connectors` skill for what can be read in this session and what may be passed to OloLand. Return a table: source, access path, tested read, persistence, remaining step.
 
 ### Map — persist a research universe without outreach
 
