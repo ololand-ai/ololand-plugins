@@ -28,6 +28,8 @@ Search OloLand's public M&A corpus for market context and precedent transactions
 
 ## Execution
 
+If a host connector could supply inputs, follow the `connectors` skill first.
+
 1. Call `mcp__ololand__search_precedent_deals` with the mapped arguments (`sector_scope` defaults to `"either"`, `exclude_mini_tenders` defaults to `True`; when `--gotchas` is present, pass `outcome="terminated"` and `require_verified_termination_reason=True`). Cap `limit` at 25; if the user wants a specific ordinal offset for citations across a multi-step research turn, pass `citation_start_number` accordingly (shared counter with `search_deal_documents`).
 2. **This is PUBLIC filing data covering the whole market — not this firm's own deals.** If the user actually means the firm's pipeline ("our deals like this one"), use `/similar-deals` or `compare_deals_by_attribute` instead; do not silently redirect without saying so.
 3. **Read the returned `corpus_coverage` note before drawing any conclusion from an empty result or a null field.** A `NULL` premium, target financial, or multiple means "not disclosed in the source filing," never "zero." Outcome and close data are still being backfilled — a missing `outcome` means unresolved, not that the deal failed to close.

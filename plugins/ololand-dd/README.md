@@ -25,11 +25,11 @@ After connecting, list the accessible deals and select the intended workspace an
 
 | Command | What it does |
 |---------|--------------|
-| `/pre-screen` | Pre-NDA public/private screen — public targets receive one bounded Monte Carlo run; private targets receive a signal-only PCS brief with valuation withheld until a dedicated governed private-company tool exists |
+| `/pre-screen` | Pre-NDA public/private screen — public targets get one bounded Monte Carlo run; private targets get a signal-only PCS brief with valuation withheld |
 | `/dd-analyze` | Run the bounded deal extraction, risk, and financial-snapshot pipeline; it does not itself authorize a fresh Monte Carlo run or perform cross-document reconciliation |
-| `/ic-memo-skeptical` | Stage-2 skeptical IC memo (in-session, one bounded Monte Carlo run) or persisted blueprint-driven IC Memo Studio revisions (`--blueprint <slug>`) with Copy-on-Write editing, redlines, and full-document verification |
+| `/ic-memo-skeptical` | Stage-2 skeptical IC memo (in-session, one bounded Monte Carlo run) or persisted blueprint-driven IC Memo Studio revisions (`--blueprint <slug>`) with Copy-on-Write editing, redlines, and verification |
 | `/risk-report` | Risk matrix across 67 diligence categories (311 tracked risk factors) with evidence links, dollar quantification, and industry overlays |
-| `/valuation` | Read governed DCF/LBO and source-backed Comps by default; create a DCF/LBO/Monte Carlo candidate only with explicit `/valuation <deal_id> run <method>` or `/valuation <deal_id> refresh <method>` syntax; bare and legacy method-only calls are read-only |
+| `/valuation` | Read governed DCF/LBO and source-backed Comps by default; create a DCF/LBO/Monte Carlo candidate only with explicit `/valuation <deal_id> run <method>` or `/valuation <deal_id> refresh <method>` syntax; bare calls are read-only |
 | `/qoe-analysis` | Deal-scoped QoE workbench: latest cached result or fresh revenue quality, EBITDA bridge, and working-capital analysis |
 | `/compliance-analysis` | OFAC, HSR, and CFIUS analysis using the deal's context-aware compliance workbench (OFAC list is simulated; HSR thresholds at 2024 values) |
 | `/scenario-analysis` | Stress testing, market simulation, and real-options valuation from the scenario workbench |
@@ -49,8 +49,8 @@ After connecting, list the accessible deals and select the intended workspace an
 | `/okf-export` | Export a machine-readable OKF deal bundle |
 | `/unit-economics` | Cohort analysis, CAC payback, NDR, LTV:CAC, magic number — for SaaS and services targets |
 | `/similar-deals` | Cross-deal pattern match against your firm's closed deals with outcome accuracy |
-| `/record-outcome` | Close the institutional-learning flywheel — mint predictions at IC, record realized exit EV / IRR / MOIC post-close, and score every prediction against actuals (the write side `/calibrate-vs-history` reads from) |
-| `/record-decision` | Capture the qualitative WHY when a deal is closed, passed, exited, or withdrawn — rationale, validated/invalidated assumptions, and pattern tags that `/similar-deals` and `/playbook-recall` surface later |
+| `/record-outcome` | Close the institutional-learning flywheel — mint predictions at IC, record realized exit EV / IRR / MOIC post-close, and score predictions against actuals |
+| `/record-decision` | Capture the qualitative WHY when a deal is closed, passed, exited, or withdrawn — rationale, assumptions tested, and pattern tags |
 | `/deal-search` | Hybrid vector + keyword + reranked search across the full data room |
 | `/war-game` | RL-powered competitive strategy simulation (MaskablePPO, 1,000-episode rollouts, 16 quarters) |
 | `/talk-to-deal` | The fast conversational answer: a quick read-only question over the deal's system of record, asking for rounded numbers and a bottom line |
@@ -87,9 +87,7 @@ After connecting, list the accessible deals and select the intended workspace an
 
 ## What's Different From Raw Claude
 
-Using Claude alone on a 1,000-document data room is thorough but slow, non-deterministic, and without memory across deals. The benchmarks tell the story: LLMs fail 10–20% of complex financial calculations ([FAITH](https://arxiv.org/pdf/2508.05201v1)) and hallucinate 81% of long-context financial answers ([PHANTOM](https://openreview.net/pdf?id=5YQAo0S3Hm)). Scale errors — reporting "$150" when the answer is "$150M" — are structural, not fixable by prompting.
-
-OloLand + Claude is the one-two punch.
+Using Claude alone on a 1,000-document data room is thorough but slow, non-deterministic, and without memory across deals. The benchmarks tell the story: LLMs fail 10–20% of complex financial calculations ([FAITH](https://arxiv.org/pdf/2508.05201v1)) and hallucinate 81% of long-context financial answers ([PHANTOM](https://openreview.net/pdf?id=5YQAo0S3Hm)).
 
 ### First Punch — OloLand (the governed record and workflows)
 
@@ -105,15 +103,15 @@ OloLand separates durable source records from explicitly invoked analysis workfl
 
 ### Second Punch — Claude (the reasoning)
 
-Claude reasons over the structured, provenance-bearing evidence and completed workflow outputs that are actually available. It synthesizes, writes the memo, builds the deck, and keeps missing or unverified work visible rather than treating it as completed.
+Claude reasons over the structured, provenance-bearing evidence and completed workflow outputs that are actually available. It keeps missing or unverified work visible rather than treating it as completed.
 
 ### The Track Record
 
-Every deal compounds. Your firm's reviewed corrections and recorded outcomes are fed into that firm's later risk analysis. Outcome tracking scores predictions against actuals. Cross-deal patterns surface when the next CIM arrives. The firm's memory is institutional infrastructure, not a per-machine folder.
+Every deal compounds. Your firm's reviewed corrections and recorded outcomes are fed into that firm's later risk analysis. Outcome tracking scores predictions against actuals.
 
 ## Published evaluations
 
-Two evaluations are published with their methodology and limitations: [restatement recall](https://ololand.ai/benchmarks/restatement-recall) and [Vals finance agent](https://ololand.ai/benchmarks/vals-finance-agent).
+Two evaluations, with methodology and limitations: [restatement recall](https://ololand.ai/benchmarks/restatement-recall) and [Vals finance agent](https://ololand.ai/benchmarks/vals-finance-agent).
 
 ## MCP Tools (100+)
 

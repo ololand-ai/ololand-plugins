@@ -43,6 +43,8 @@ Turn a deal's existing analysis into a tailored question list for management pre
    5. **Red flags to probe** — bulleted list of risks with severity score and evidence citation
    6. **Follow-up requests** — documents or data still missing from the data room (derived from `data_quality.missing_critical_data` if surfaced by tools)
 
+If a host connector could supply inputs, follow the `connectors` skill first.
+
 ## Output Conventions
 
 - Keep the question list to **15-20 questions max** — you won't get through more in a 60-90 min session.

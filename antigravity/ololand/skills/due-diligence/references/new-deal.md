@@ -41,6 +41,8 @@ The instruction below is for the model executing this command.
 
 5. **Watch ingestion (optional).** If the user wants live progress, read `ololand://deals/{deal_id}` with `resources/read` every ~5 seconds, for at most ~2 minutes, until `data_collection_status` leaves `phase1_running` (public: `phase1_done`, or `failed`) or `none` (private: `completed`, or `failed`). The deal record is the better signal than `check_task_status`, whose SUCCESS only means the task ended. Treat document completion and fundamentals completion (`research_seed_metadata.fundamentals`) as separate signals.
 
+If a host connector could supply inputs, follow the `connectors` skill first.
+
 ## Disambiguation pattern
 
 OloLand's MCP server runs in stateless mode — there's no mid-tool elicitation. Disambiguation happens here in conversation. The flow is always:

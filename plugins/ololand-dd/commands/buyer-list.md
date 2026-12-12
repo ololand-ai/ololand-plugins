@@ -26,6 +26,8 @@ Aggregate repeat public strategic acquirers and roll-up platforms from OloLand's
 
 ## Execution
 
+If a host connector could supply inputs, follow the `connectors` skill first.
+
 1. If a `deal_id` was provided, resolve the deal via `mcp__ololand__get_deal` (and `mcp__ololand__get_financial_snapshot` when needed) without triggering any model or pipeline run. Map the target's industry to one of the ten SEC SIC divisions when unambiguous and state the derived filters explicitly.
 2. Call `mcp__ololand__search_strategic_acquirers` with the resolved parameters (`min_deals=2` default, `sector_scope="either"` default, `exclude_mini_tenders=True` default, `limit` up to `25`). Pass `citation_start_number` when chaining citations in a multi-tool turn.
 3. **Mandatory SEC-filing scope boundary:** Explicitly state that this ranking covers **SEC-reporting public strategic acquirers and public roll-up platforms** whose acquisitions appear in EDGAR filings. It **does not** cover non-reporting private-equity sponsors, private-to-private add-ons with no SEC filer on either side, or PE fund hold-period clocks. If the user also wants private-equity sponsor candidates, offer `mcp__ololand__search_pe_buyers` as a separate step rather than blending the two sources.
