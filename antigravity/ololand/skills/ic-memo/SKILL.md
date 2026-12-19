@@ -27,15 +27,15 @@ Two explicit modes — pick one based on whether `--blueprint <slug>` (or iterat
 
 ## Persisted Studio Revision Mode (`--blueprint <slug>` or iterative revision)
 
-Use this mode ONLY when the user supplies `--blueprint <slug>` or explicitly asks to create, fork, edit, regenerate, diff, or verify a persisted IC Memo Studio revision. Do **not** run `run_monte_carlo_simulation` in this mode. Branch strictly by requested operation:
+Use this mode when the user supplies `--blueprint <slug>` or asks to create, fork, edit, regenerate, diff, or verify a persisted IC Memo Studio revision. This mode does not run `run_monte_carlo_simulation`. Run the operation the user asked for:
 
-- **Create a new revision (ONLY when `--blueprint <slug>` or creation is requested)**:
+- **Create a new revision (when `--blueprint <slug>` is given or the user asks for a new revision)**:
   1. Call `list_memo_blueprints` (optionally filtered by `deal_archetype`) and `get_deal(deal_id)`. If `ticker` or `cik` is set, call `fetch_public_deal_facts(deal_id)` first (`web_facts_required=True` enforces a 24h freshness check on public targets; pass `web_facts_required=False` only for private targets).
   2. Call `create_memo_revision(deal_id, blueprint_id=<id_or_slug>, sections=..., steering=..., framing=..., inherit_locked_from_memo_id=...)`. Poll `check_task_status(task_id)` until complete (`investment_memo` status-only family), then call `list_memo_revisions(deal_id)` to read the new revision `id`, `version`, `draft_state`, and `verifier_staleness`.
 - **Operate on an existing revision (fork, edit, regenerate, diff, or verify)**:
-  1. Do **not** call `create_memo_revision`. Call `list_memo_revisions(deal_id)` first to resolve the target revision `id` (and `compare_to` if diffing), `draft_state`, `verifier_staleness`, and `updated_at`.
-  2. Never mutate a `locked_ic` or `superseded` revision — call `fork_memo_revision(deal_id, memo_id)` first to create an editable `working_draft` child revision.
-  3. Run only the requested operation: `edit_memo_section(deal_id, memo_id, section_key, content, expected_updated_at=..., lock_section=...)`, `regenerate_memo_section(deal_id, memo_id, section_key, guidance=...)`, `get_memo_revision_diff(deal_id, memo_id, compare_to=...)` (returns structural section counts over MCP; prose redlines stay in-app at `view_url`), or `verify_memo_revision(deal_id, memo_id)`.
+  1. Call `list_memo_revisions(deal_id)` first (no new revision is needed) to resolve the target revision `id` (and `compare_to` if diffing), `draft_state`, `verifier_staleness`, and `updated_at`.
+  2. A `locked_ic` or `superseded` revision can't be edited; call `fork_memo_revision(deal_id, memo_id)` first to create an editable `working_draft` child revision.
+  3. Run the requested operation: `edit_memo_section(deal_id, memo_id, section_key, content, expected_updated_at=..., lock_section=...)`, `regenerate_memo_section(deal_id, memo_id, section_key, guidance=...)`, `get_memo_revision_diff(deal_id, memo_id, compare_to=...)` (returns structural section counts over MCP; prose redlines stay in-app at `view_url`), or `verify_memo_revision(deal_id, memo_id)`.
 - **Verification before IC review**: After edits or regenerations (whenever `verifier_staleness != "clean"`), run `verify_memo_revision(deal_id, memo_id)` (`max_chars=None`). Clean revisions promote to `ready_for_ic`. A `dirty_needs_reverify` or `blocked` revision is not IC-ready; say so when presenting it.
 - **Locking and approval happen in the OloLand app**: Archival IC locking and approval (`lock_ic_memo`, `approve_ic_package`) fail closed over MCP, so a call from here returns an error. Direct the partner to `https://app.ololand.ai/deals/{deal_id}/investment-memo` (or verbatim `view_url`) to review full prose/redlines and lock in the OloLand app.
 
@@ -43,7 +43,7 @@ Use this mode ONLY when the user supplies `--blueprint <slug>` or explicitly ask
 
 The user's explicit invocation of, or unambiguous request to run, `/ic-memo <deal_id>` (without `--blueprint`) authorizes exactly one `run_monte_carlo_simulation(deal_id, n_simulations=10000, seed=42)` call in Step 4 for that deal. It does not authorize any other valuation engine, war-game, different deal, retry, or later/background run. Automatic routing to this command or a generic request for memo commentary does not grant this authority. If the call fails or returns no `simulation_id`, record Monte Carlo as a `[gap]` and stop before drafting. If it succeeds, only the exact response carrying that new `simulation_id` may be used in the in-session draft. **Never call `compose_ic_memo` from Skeptical In-Session Mode:** that tool has no simulation-binding or MC-exclusion parameter and could reuse an older persisted simulation even after a successful new run. Never infer, substitute, or reuse a prior simulation identity.
 
-## Skeptical In-Session Orchestration (required when `--blueprint` is omitted)
+## Skeptical In-Session Orchestration (when `--blueprint` is omitted)
 
 Execute in order; log every step and surface gaps as diligence asks rather than papering over them.
 
@@ -53,7 +53,7 @@ Execute in order; log every step and surface gaps as diligence asks rather than 
 2. **If ticker or CIK is set**, immediately call `fetch_public_deal_facts(deal_id)`.
 3. When `staleness.is_stale` is `true`, surface a banner ABOVE the executive summary quoting the announcement date and source URL; do not treat stored EV/stage as authoritative.
 
-### Step 2 — Build the financial spine from tiles (never `run_due_diligence`)
+### Step 2 — Build the financial spine from tiles (not `run_due_diligence`, which is extraction-only)
 
 Call each tile individually and frame skeptically:
 
@@ -61,7 +61,7 @@ Call each tile individually and frame skeptically:
 - `get_dcf_valuation(deal_id)` — DCF EV, equity value, WACC, terminal growth; state perpetuity vs exit-multiple basis.
 - `render_risk_matrix_tile(deal_id)` and `get_deal_indicators(deal_id)` — ranked risk clusters (67 categories / 311 factors) and deal health score (do not paste raw counts).
 - `analyze_forensic_qoe(deal_id)` — Beneish, Benford, EBITDA bridge, lapping; classify each primitive as `[finding]` or `[gap]` (`insufficient_data`, `insufficient_sample`, `not_reliable`, `unavailable`, `not_computed`).
-- `find_similar_deals(deal_id)` — institutional memory; if `status: "no_usable_corpus"`, state explicitly and never fabricate a cohort.
+- `find_similar_deals(deal_id)` — institutional memory; if `status: "no_usable_corpus"`, say so and do not invent a cohort.
 
 ### Step 3 — Web-fetch the current public record
 
@@ -76,7 +76,7 @@ For deals with a ticker (skip for private deals):
 
 ### Step 5 — Draft directly from collected outputs
 
-Author the in-session draft strictly from Steps 1–4 and Step 3 filings. Do not call `compose_ic_memo`, `generate_investment_memo`, or `create_memo_revision` in Skeptical In-Session Mode (they cannot bind the Step 4 `simulation_id`). This deliverable is an explicitly **non-persisted draft**, not a canonical IC package.
+Author the in-session draft from Steps 1–4 and Step 3 filings. Do not call `compose_ic_memo`, `generate_investment_memo`, or `create_memo_revision` in Skeptical In-Session Mode (they cannot bind the Step 4 `simulation_id`). This deliverable is an explicitly **non-persisted draft**, not a canonical IC package.
 
 Verify before presenting:
 1. Executive Summary opens with the staleness banner when `staleness.is_stale` was `true`.
@@ -85,13 +85,13 @@ Verify before presenting:
 4. Every Condition Precedent cites the engine signal that drove it (no generic boilerplate).
 5. Default-heavy MC numerics stay appendix-only and match the Step 4 `simulation_id`.
 
-Correct or surface any failure — never paper over it.
+Correct each failure or surface it in the output.
 
 ### Step 5.5 — Mandatory atomic-claim verification before FINAL
 
 Before presenting as FINAL, call `run_atomic_verifiers(deal_id, text=<memo body>)` and read `gate_passed` and `blocking_failures`:
 - `gate_passed: true` → proceed to hand-off.
-- `gate_passed: false` → never label FINAL; fix unsupported figures or deliver as **DRAFT** with `blocking_failures` verbatim.
+- `gate_passed: false` → the memo is not FINAL; fix unsupported figures or deliver as **DRAFT** with `blocking_failures` verbatim.
 
 ### Step 6 — Hand off
 

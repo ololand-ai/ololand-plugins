@@ -1,6 +1,6 @@
 {
   "name": "ololand-dd",
-  "version": "1.31.1",
+  "version": "1.31.2",
   "description": "Institutional due diligence for M&A and private equity — deterministic DCF / LBO / Monte Carlo / real-options engines, a 311-factor risk taxonomy (67 diligence categories) with SaaS, healthcare, real-estate and industrial overlays, forensic QoE, cross-document reconciliation (CPA > tax > management > AI), war-game simulation, assumption controls that gate IC approval, deal and portfolio cockpit reads, virtual deal-team briefings, diligence-request tracking, acquisition-financing prep, company discovery and watchlists, IC-package dispatch, external-artifact grading, and a regulator-grade audit trail with replay. Three sub-agents (dd-analyst, forensic-screener, war-game-strategist). A firm's reviewed corrections and recorded outcomes feed that firm's later risk analysis. OloLand's answers and memos are written by Google Gemini (run by Google Cloud) and Anthropic Claude (through Amazon Web Services), not by the assistant you are using.",
   "author": {
     "name": "OloLand",
@@ -111,13 +111,13 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "1.31.1 words the IC Memo Studio verification and in-app lock steps as defaults with their reasons."
+        "release_notes": "1.31.2 states the IC memo, DD analyst and partner sign-off steps as defaults the user can change."
       },
       "portable": {
         "agentRoles": {
           "dd-analyst": {
             "adapter": "explicit-role-workflow-v1",
-            "sourceSha256": "534c0c865ad6a8a717fa0af8eba0d1ac6c4eae10c21f41f065aab71173583044"
+            "sourceSha256": "8eec90711392c3be7ca861b9e2e676ad0513d204f422c412d90578bec6492f1b"
           },
           "forensic-screener": {
             "adapter": "explicit-role-workflow-v1",
