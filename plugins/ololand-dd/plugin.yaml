@@ -1,5 +1,5 @@
 name: ololand-dd
-version: 1.31.1
+version: 1.31.2
 displayName: OloLand DD
 category: Productivity
 description: >-
@@ -172,12 +172,12 @@ openai:
           any application fees from my saved card.
   publication:
     countries: []
-    release_notes: 1.31.1 words the IC Memo Studio verification and in-app lock steps as defaults with their reasons.
+    release_notes: 1.31.2 states the IC memo, DD analyst and partner sign-off steps as defaults the user can change.
   portable:
     agentRoles:
       dd-analyst:
         adapter: explicit-role-workflow-v1
-        sourceSha256: 534c0c865ad6a8a717fa0af8eba0d1ac6c4eae10c21f41f065aab71173583044
+        sourceSha256: 8eec90711392c3be7ca861b9e2e676ad0513d204f422c412d90578bec6492f1b
       forensic-screener:
         adapter: explicit-role-workflow-v1
         sourceSha256: 8679a740e6a1fa42230593984d2e683fc916932a544e83ef12725e3467c64dd3
