@@ -1,5 +1,5 @@
 name: ololand-dd
-version: 1.31.0
+version: 1.31.1
 displayName: OloLand DD
 category: Productivity
 description: >-
@@ -172,7 +172,7 @@ openai:
           any application fees from my saved card.
   publication:
     countries: []
-    release_notes: 1.30.0 adds persisted IC Memo Studio revision workflows (blueprint selection, Copy-on-Write section editing and regeneration, section redlines, full-document verification, and human-only archival lock guardrails) to the IC memo command, DD analyst role, and partner sign-off workflow.
+    release_notes: 1.31.1 words the IC Memo Studio verification and in-app lock steps as defaults with their reasons.
   portable:
     agentRoles:
       dd-analyst:
